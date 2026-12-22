@@ -21,6 +21,15 @@ Thresholds and the reason for each are in [`nids/config.toml`](nids/config.toml)
 
 `make lab-up`, then `make attack SCENARIO=syn_scan`. It runs in an isolated Docker network. See [`lab/README.md`](lab/README.md).
 
+## Dashboard
+
+```
+pip install -e ".[dashboard]"
+python -m dashboard
+```
+
+Shows lab alerts within seconds at <http://127.0.0.1:8000>, with the evidence for each and an optional explanation from Claude. It works without an API key. See [`dashboard/README.md`](dashboard/README.md).
+
 ## Results
 
 <!-- results -->

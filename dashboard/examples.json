@@ -1,0 +1,147 @@
+{
+ "vertical_syn": {
+  "what_happened": "One host tried to open connections to many different ports on the same target within a minute. That pattern usually means someone is looking for services to use.",
+  "confidence": "medium",
+  "confidence_reason": "The number of ports is unusual for a normal client, but some legitimate tools do the same.",
+  "harmless_explanations": [
+   "An approved vulnerability scan or monitoring tool.",
+   "An application that opens many ports, such as passive FTP.",
+   "A new device discovering services on the network."
+  ],
+  "next_checks": [
+   "Find out who owns the source address and whether a scan was planned.",
+   "Check which ports answered, and whether the source connected to any of them afterwards.",
+   "Look for the same source probing other machines."
+  ]
+ },
+ "vertical_fin": {
+  "what_happened": "One host sent FIN packets to several ports on the same target. A FIN normally closes a connection, but these did not belong to any connection the sensor had seen. Scanners use them to find open ports while avoiding simple filters.",
+  "confidence": "high",
+  "confidence_reason": "Ordinary software does not send these flags, and several ports were probed within a minute.",
+  "harmless_explanations": [
+   "An approved security scan or inventory tool.",
+   "A faulty network device or driver corrupting packets, though that rarely walks through different ports."
+  ],
+  "next_checks": [
+   "Find out who owns the source address and whether a scan was planned.",
+   "Check which ports answered, and whether the source connected to any of them afterwards.",
+   "Look for the same source probing other machines."
+  ]
+ },
+ "vertical_null": {
+  "what_happened": "One host sent NULL packets to several ports on the same target. These carry no TCP flags at all, which normal connections never do. Scanners use them to find open ports while avoiding simple filters.",
+  "confidence": "high",
+  "confidence_reason": "Ordinary software does not send these flags, and several ports were probed within a minute.",
+  "harmless_explanations": [
+   "An approved security scan or inventory tool.",
+   "A faulty network device or driver corrupting packets, though that rarely walks through different ports."
+  ],
+  "next_checks": [
+   "Find out who owns the source address and whether a scan was planned.",
+   "Check which ports answered, and whether the source connected to any of them afterwards.",
+   "Look for the same source probing other machines."
+  ]
+ },
+ "vertical_xmas": {
+  "what_happened": "One host sent Xmas packets to several ports on the same target. These have the FIN, PSH and URG flags set together, which normal connections do not do. Scanners use them to find open ports while avoiding simple filters.",
+  "confidence": "high",
+  "confidence_reason": "Ordinary software does not send these flags, and several ports were probed within a minute.",
+  "harmless_explanations": [
+   "An approved security scan or inventory tool.",
+   "A faulty network device or driver corrupting packets, though that rarely walks through different ports."
+  ],
+  "next_checks": [
+   "Find out who owns the source address and whether a scan was planned.",
+   "Check which ports answered, and whether the source connected to any of them afterwards.",
+   "Look for the same source probing other machines."
+  ]
+ },
+ "horizontal": {
+  "what_happened": "One host tried the same port on many machines, and most of those connections failed. That often means a search for one particular service, or malware trying to spread.",
+  "confidence": "medium",
+  "confidence_reason": "Failed connections to many hosts are unusual, but a misconfigured program can cause them too.",
+  "harmless_explanations": [
+   "A monitoring or inventory tool checking a service across the network.",
+   "A program with an out-of-date list of servers.",
+   "A network fault that made normal connections fail."
+  ],
+  "next_checks": [
+   "Identify the program on the source that opened these connections.",
+   "Check whether any host accepted the connection, and what happened next.",
+   "See whether other hosts show the same behaviour."
+  ]
+ },
+ "mac_change": {
+  "what_happened": "An IP address that belonged to one network card was claimed by a different one. An attacker does this to receive traffic meant for another machine.",
+  "confidence": "medium",
+  "confidence_reason": "A single change is often innocent. Several changes back and forth in a minute point more strongly to an attack.",
+  "harmless_explanations": [
+   "The device was replaced or its network card changed.",
+   "The address was given to another device by DHCP.",
+   "A failover pair handed the address to its standby."
+  ],
+  "next_checks": [
+   "Look up both MAC addresses and find the devices.",
+   "Check whether the address is a gateway or server, where this matters most.",
+   "Compare with the ARP table on the switch or router."
+  ]
+ },
+ "pinned_mismatch": {
+  "what_happened": "A device claimed an address that is pinned to a different network card in the configuration. If the address is a gateway, traffic for the whole network could be redirected.",
+  "confidence": "high",
+  "confidence_reason": "The correct MAC address was set by hand, so any other claim is wrong unless the hardware changed.",
+  "harmless_explanations": [
+   "The gateway was replaced and the pinned value was not updated.",
+   "A failover pair is using its second network card."
+  ],
+  "next_checks": [
+   "Confirm the gateway's current MAC address on the device itself.",
+   "Find the switch port the claiming MAC address is connected to.",
+   "If the hardware did change, update the pinned address."
+  ]
+ },
+ "source_flood": {
+  "what_happened": "One host sent far more pings than normal in ten seconds. This can be an attempt to slow the target or its network link.",
+  "confidence": "medium",
+  "confidence_reason": "The rate is well above ordinary ping use, but the alert does not show whether the target was affected.",
+  "harmless_explanations": [
+   "A latency monitor set to a very short interval.",
+   "Someone testing a link with a fast or flood ping.",
+   "A script stuck in a loop."
+  ],
+  "next_checks": [
+   "Check whether the target is slow or dropping traffic.",
+   "Find the program sending the pings on the source.",
+   "See whether the rate is steady, like a monitor, or a short burst."
+  ]
+ },
+ "target_flood": {
+  "what_happened": "One target received a burst of pings from several sources, none of which was over the limit alone. The source addresses may be forged, so they may not lead to the sender.",
+  "confidence": "medium",
+  "confidence_reason": "The combined rate is high, but several honest monitors can add up in the same way.",
+  "harmless_explanations": [
+   "Several monitoring systems checking the same server.",
+   "A load test."
+  ],
+  "next_checks": [
+   "Check whether the target is slow or dropping traffic.",
+   "See whether the source addresses exist and are on the expected network.",
+   "Trace which switch port or link the traffic arrives on."
+  ]
+ },
+ "tunnel": {
+  "what_happened": "One host asked for many different names under a single domain, and the names look like encoded data. Tunnelling tools do this to move data out through DNS.",
+  "confidence": "medium",
+  "confidence_reason": "Both the number of names and their randomness are unusual, but some web services produce similar names.",
+  "harmless_explanations": [
+   "A content network or cloud service that gives each object its own host name.",
+   "Security software that looks up file hashes over DNS.",
+   "Tracking or advertising domains with generated names."
+  ],
+  "next_checks": [
+   "Check who owns the domain and how recently it was registered.",
+   "Find the program on the source that sends these queries.",
+   "Look at the size and type of the replies; large TXT replies are more suspicious."
+  ]
+ }
+}

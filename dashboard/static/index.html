@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIDS lab: alerts</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<header>
+  <h1>Network alerts</h1>
+  <p id="connection" role="status">Connecting</p>
+</header>
+<main>
+  <dl id="totals">
+    <div><dt>Open now</dt><dd id="total-open">0</dd></div>
+    <div><dt>High severity</dt><dd id="total-high">0</dd></div>
+    <div><dt>All alerts</dt><dd id="total-all">0</dd></div>
+  </dl>
+
+  <form id="filters">
+    <label>Detector
+      <select id="filter-detector">
+        <option value="">All</option>
+        <option value="scan">Port scan</option>
+        <option value="arp">ARP spoofing</option>
+        <option value="icmp">Ping flood</option>
+        <option value="dns">DNS tunnel</option>
+      </select>
+    </label>
+    <label>Severity
+      <select id="filter-severity">
+        <option value="">All</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+      </select>
+    </label>
+    <label>Time
+      <select id="filter-time">
+        <option value="">Any time</option>
+        <option value="5">Last 5 minutes</option>
+        <option value="60">Last hour</option>
+        <option value="1440">Last day</option>
+      </select>
+    </label>
+    <label class="grow">Address or domain
+      <input id="filter-text" type="search" autocomplete="off" spellcheck="false">
+    </label>
+  </form>
+
+  <section id="timeline" aria-label="Timeline">
+    <h2>Timeline</h2>
+    <div id="chart"></div>
+    <div id="tooltip" hidden></div>
+  </section>
+
+  <div id="split">
+    <section aria-label="Alerts">
+      <h2>Alerts</h2>
+      <div class="scroll">
+        <table id="alerts">
+          <thead><tr><th>Severity</th><th>Alert</th><th>Source</th><th>Target</th><th class="number">Count</th><th>Time</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="empty">No alerts yet. Start one with <code>make attack SCENARIO=syn_scan</code>.</p>
+      </div>
+    </section>
+    <section id="detail" aria-label="Selected alert" aria-live="polite">
+      <h2>Details</h2>
+      <p class="quiet">Select an alert to see the evidence.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
