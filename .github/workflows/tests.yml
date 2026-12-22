@@ -18,6 +18,19 @@ jobs:
         run: test "$(id -u)" -ne 0
       - run: python -m pytest
 
+  # The committed results must be exactly what `make eval` produces.
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -e ".[dev,eval]"
+      - run: make eval PYTHON=python
+      - run: sudo apt-get install -y -qq tcpdump && python -m pytest tests/test_eval.py
+      - run: git diff --exit-code -- README.md eval/results/results.json eval/results/results.md
+
   # Starts the lab from a clean clone, proves it is isolated, and runs one attack.
   lab:
     runs-on: ubuntu-latest

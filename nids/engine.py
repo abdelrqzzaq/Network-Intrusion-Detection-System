@@ -19,14 +19,14 @@ class Engine:
     same alerts. It also means time stands still while no packets arrive.
     """
 
-    def __init__(self, config, emit):
-        self.config, self.emit = config, emit
+    def __init__(self, config, emit, detectors=DETECTORS):
+        self.config, self.emit, self.kinds = config, emit, detectors
         self.packets = self.errors = 0
         self._start(None)
 
     def _start(self, clock):
         self.clock = clock
-        self.detectors = [make(self.config) for make in DETECTORS]
+        self.detectors = [make(self.config) for make in self.kinds]
         self.open = OrderedDict()  # incident key -> alert, least recently active first
 
     def process(self, pkt):
@@ -78,10 +78,10 @@ class Engine:
         self.emit(replace(alert))
 
 
-def analyse(packets, config):
+def analyse(packets, config, detectors=DETECTORS):
     """Final state of every incident in some packets, in the order they were raised."""
     alerts = {}
-    engine = Engine(config, lambda a: alerts.__setitem__(a.id, a))
+    engine = Engine(config, lambda a: alerts.__setitem__(a.id, a), detectors)
     for pkt in packets:
         engine.process(pkt)
     engine.finish()

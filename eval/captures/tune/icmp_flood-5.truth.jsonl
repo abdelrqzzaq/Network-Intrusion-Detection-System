@@ -1,0 +1,1 @@
+{"scenario": "icmp_flood", "start": 1797956614.6388974, "end": 1797956620.6495512, "source": "172.30.15.66", "target": "172.30.15.20", "technique": "T1498.001", "detector": "icmp", "alert_must_name": ["172.30.15.66"], "seed": 5, "params": {"packets_per_second": 50, "seconds": 5, "spoofed": false}}

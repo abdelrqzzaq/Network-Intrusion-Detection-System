@@ -1,0 +1,1 @@
+{"scenario": "syn_scan", "start": 1797956643.35795, "end": 1797956683.9709644, "source": "172.30.33.66", "target": "172.30.33.20", "technique": "T1046", "detector": "scan", "alert_must_name": ["172.30.33.66"], "seed": 8, "params": {"ports": 100, "speed": "-T2"}}

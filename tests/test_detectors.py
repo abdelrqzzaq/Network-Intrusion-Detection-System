@@ -24,9 +24,9 @@ def syn(src, dst, port, t, sport=50000):
 
 # --- scans ---
 
-@pytest.mark.parametrize("ports, expected", [(14, []), (15, [("scan", "vertical_syn")])])
-def test_vertical_threshold_is_exact(ports, expected):
-    assert kinds(port_scan("S", ports)) == expected
+def test_vertical_threshold_is_exact():
+    assert kinds(port_scan("S", CFG.scan.vertical_ports - 1)) == []
+    assert kinds(port_scan("S", CFG.scan.vertical_ports)) == [("scan", "vertical_syn")]
 
 
 @pytest.mark.parametrize("refused", [True, False], ids=["refused", "no_answer"])
@@ -63,8 +63,8 @@ def test_bare_fins_on_known_connections_are_ignored():
 
 
 def test_blind_spot_slow_scan_is_missed():
-    """14 ports a minute stays under the limit. Listed in the README."""
-    assert kinds(port_scan("S", 200, gap=60 / 14)) == []
+    """One port a minute under the limit is never caught. Listed in the README."""
+    assert kinds(port_scan("S", 200, gap=60 / (CFG.scan.vertical_ports - 1))) == []
 
 
 # --- ARP ---

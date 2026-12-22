@@ -1,7 +1,7 @@
 """The "Alerts today" column: what the original nids.py really does."""
 import pytest
 
-from original import run_original
+from eval.original import run_original
 from scenarios import ROWS
 
 

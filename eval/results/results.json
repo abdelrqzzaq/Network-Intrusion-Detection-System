@@ -1,0 +1,1304 @@
+{
+ "final": {
+  "old": {
+   "scan": {
+    "attacks": 50,
+    "caught": 14,
+    "recall": 0.28,
+    "alerts": 14533,
+    "true_alerts": 4534,
+    "false_alerts": 9999,
+    "precision": 0.3119796325603798,
+    "alerts_per_caught_attack": 323.85714285714283,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 6790,
+    "false_alerts_per_hour": 3393.110368824092,
+    "median_seconds_to_detect": 0.17372000217437744,
+    "missed": [
+     "fin_scan-101: fin_scan {\"ports\": 300, \"speed\": \"-T4\"}",
+     "fin_scan-102: fin_scan {\"ports\": 1000, \"speed\": \"-T3\"}",
+     "fin_scan-103: fin_scan {\"ports\": 1000, \"speed\": \"-T4\"}",
+     "fin_scan-104: fin_scan {\"ports\": 1000, \"speed\": \"-T4\"}",
+     "fin_scan-105: fin_scan {\"ports\": 300, \"speed\": \"-T4\"}",
+     "fin_scan-106: fin_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "fin_scan-107: fin_scan {\"ports\": 100, \"speed\": \"-T3\"}",
+     "fin_scan-108: fin_scan {\"ports\": 300, \"speed\": \"-T3\"}",
+     "fin_scan-109: fin_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "fin_scan-110: fin_scan {\"ports\": 1000, \"speed\": \"-T4\"}",
+     "null_scan-101: null_scan {\"ports\": 1000, \"speed\": \"-T4\"}",
+     "null_scan-102: null_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "null_scan-103: null_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "null_scan-104: null_scan {\"ports\": 300, \"speed\": \"-T3\"}",
+     "null_scan-105: null_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "null_scan-106: null_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "null_scan-107: null_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "null_scan-108: null_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "null_scan-109: null_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "null_scan-110: null_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "slow_scan-101: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-102: slow_scan {\"ports\": 20, \"delay_seconds\": 8}",
+     "slow_scan-103: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-106: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-109: slow_scan {\"ports\": 20, \"delay_seconds\": 8}",
+     "slow_scan-110: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "xmas_scan-101: xmas_scan {\"ports\": 300, \"speed\": \"-T3\"}",
+     "xmas_scan-102: xmas_scan {\"ports\": 1000, \"speed\": \"-T3\"}",
+     "xmas_scan-103: xmas_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "xmas_scan-104: xmas_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "xmas_scan-105: xmas_scan {\"ports\": 1000, \"speed\": \"-T3\"}",
+     "xmas_scan-106: xmas_scan {\"ports\": 1000, \"speed\": \"-T3\"}",
+     "xmas_scan-107: xmas_scan {\"ports\": 300, \"speed\": \"-T3\"}",
+     "xmas_scan-108: xmas_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "xmas_scan-109: xmas_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "xmas_scan-110: xmas_scan {\"ports\": 100, \"speed\": \"-T4\"}"
+    ]
+   },
+   "arp": {
+    "attacks": 10,
+    "caught": 10,
+    "recall": 1.0,
+    "alerts": 49,
+    "true_alerts": 49,
+    "false_alerts": 0,
+    "precision": 1.0,
+    "alerts_per_caught_attack": 4.9,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 0,
+    "false_alerts_per_hour": 0.0,
+    "median_seconds_to_detect": 5.662522196769714,
+    "missed": []
+   },
+   "icmp": {
+    "attacks": 10,
+    "caught": 2,
+    "recall": 0.2,
+    "alerts": 16,
+    "true_alerts": 2,
+    "false_alerts": 14,
+    "precision": 0.125,
+    "alerts_per_caught_attack": 1.0,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 12,
+    "false_alerts_per_hour": 5.996660445639043,
+    "median_seconds_to_detect": 1.3582308292388916,
+    "missed": [
+     "icmp_flood-101: icmp_flood {\"packets_per_second\": 100, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-102: icmp_flood {\"packets_per_second\": 50, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-104: icmp_flood {\"packets_per_second\": 200, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-105: icmp_flood {\"packets_per_second\": 100, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-107: icmp_flood {\"packets_per_second\": 20, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-108: icmp_flood {\"packets_per_second\": 200, \"seconds\": 10, \"spoofed\": true}",
+     "icmp_flood-109: icmp_flood {\"packets_per_second\": 100, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-110: icmp_flood {\"packets_per_second\": 100, \"seconds\": 5, \"spoofed\": true}"
+    ]
+   },
+   "dns": {
+    "attacks": 10,
+    "caught": 2,
+    "recall": 0.2,
+    "alerts": 2489,
+    "true_alerts": 420,
+    "false_alerts": 2069,
+    "precision": 0.1687424668541583,
+    "alerts_per_caught_attack": 210.0,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 1487,
+    "false_alerts_per_hour": 743.0861735554381,
+    "median_seconds_to_detect": 0.26567542552948,
+    "missed": [
+     "dns_tunnel-101: dns_tunnel {\"encoding\": \"hex\", \"bytes_per_query\": 30, \"queries_per_second\": 10, \"tcp\": true}",
+     "dns_tunnel-102: dns_tunnel {\"encoding\": \"hex\", \"bytes_per_query\": 16, \"queries_per_second\": 5, \"tcp\": false}",
+     "dns_tunnel-103: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 10, \"queries_per_second\": 10, \"tcp\": true}",
+     "dns_tunnel-105: dns_tunnel {\"encoding\": \"hex\", \"bytes_per_query\": 16, \"queries_per_second\": 2, \"tcp\": false}",
+     "dns_tunnel-107: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 10, \"queries_per_second\": 0.5, \"tcp\": false}",
+     "dns_tunnel-108: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 10, \"queries_per_second\": 10, \"tcp\": true}",
+     "dns_tunnel-109: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 16, \"queries_per_second\": 2, \"tcp\": true}",
+     "dns_tunnel-110: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 16, \"queries_per_second\": 2, \"tcp\": false}"
+    ]
+   },
+   "all": {
+    "attacks": 80,
+    "caught": 28,
+    "recall": 0.35,
+    "alerts": 17087,
+    "true_alerts": 5005,
+    "false_alerts": 12082,
+    "precision": 0.29291274068004913,
+    "alerts_per_caught_attack": 178.75,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 8289,
+    "false_alerts_per_hour": 4142.193202825169,
+    "median_seconds_to_detect": 1.3582308292388916,
+    "missed": [
+     "dns_tunnel-101: dns_tunnel {\"encoding\": \"hex\", \"bytes_per_query\": 30, \"queries_per_second\": 10, \"tcp\": true}",
+     "dns_tunnel-102: dns_tunnel {\"encoding\": \"hex\", \"bytes_per_query\": 16, \"queries_per_second\": 5, \"tcp\": false}",
+     "dns_tunnel-103: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 10, \"queries_per_second\": 10, \"tcp\": true}",
+     "dns_tunnel-105: dns_tunnel {\"encoding\": \"hex\", \"bytes_per_query\": 16, \"queries_per_second\": 2, \"tcp\": false}",
+     "dns_tunnel-107: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 10, \"queries_per_second\": 0.5, \"tcp\": false}",
+     "dns_tunnel-108: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 10, \"queries_per_second\": 10, \"tcp\": true}",
+     "dns_tunnel-109: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 16, \"queries_per_second\": 2, \"tcp\": true}",
+     "dns_tunnel-110: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 16, \"queries_per_second\": 2, \"tcp\": false}",
+     "fin_scan-101: fin_scan {\"ports\": 300, \"speed\": \"-T4\"}",
+     "fin_scan-102: fin_scan {\"ports\": 1000, \"speed\": \"-T3\"}",
+     "fin_scan-103: fin_scan {\"ports\": 1000, \"speed\": \"-T4\"}",
+     "fin_scan-104: fin_scan {\"ports\": 1000, \"speed\": \"-T4\"}",
+     "fin_scan-105: fin_scan {\"ports\": 300, \"speed\": \"-T4\"}",
+     "fin_scan-106: fin_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "fin_scan-107: fin_scan {\"ports\": 100, \"speed\": \"-T3\"}",
+     "fin_scan-108: fin_scan {\"ports\": 300, \"speed\": \"-T3\"}",
+     "fin_scan-109: fin_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "fin_scan-110: fin_scan {\"ports\": 1000, \"speed\": \"-T4\"}",
+     "icmp_flood-101: icmp_flood {\"packets_per_second\": 100, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-102: icmp_flood {\"packets_per_second\": 50, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-104: icmp_flood {\"packets_per_second\": 200, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-105: icmp_flood {\"packets_per_second\": 100, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-107: icmp_flood {\"packets_per_second\": 20, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-108: icmp_flood {\"packets_per_second\": 200, \"seconds\": 10, \"spoofed\": true}",
+     "icmp_flood-109: icmp_flood {\"packets_per_second\": 100, \"seconds\": 5, \"spoofed\": true}",
+     "icmp_flood-110: icmp_flood {\"packets_per_second\": 100, \"seconds\": 5, \"spoofed\": true}",
+     "null_scan-101: null_scan {\"ports\": 1000, \"speed\": \"-T4\"}",
+     "null_scan-102: null_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "null_scan-103: null_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "null_scan-104: null_scan {\"ports\": 300, \"speed\": \"-T3\"}",
+     "null_scan-105: null_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "null_scan-106: null_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "null_scan-107: null_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "null_scan-108: null_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "null_scan-109: null_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "null_scan-110: null_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "slow_scan-101: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-102: slow_scan {\"ports\": 20, \"delay_seconds\": 8}",
+     "slow_scan-103: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-106: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-109: slow_scan {\"ports\": 20, \"delay_seconds\": 8}",
+     "slow_scan-110: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "xmas_scan-101: xmas_scan {\"ports\": 300, \"speed\": \"-T3\"}",
+     "xmas_scan-102: xmas_scan {\"ports\": 1000, \"speed\": \"-T3\"}",
+     "xmas_scan-103: xmas_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "xmas_scan-104: xmas_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "xmas_scan-105: xmas_scan {\"ports\": 1000, \"speed\": \"-T3\"}",
+     "xmas_scan-106: xmas_scan {\"ports\": 1000, \"speed\": \"-T3\"}",
+     "xmas_scan-107: xmas_scan {\"ports\": 300, \"speed\": \"-T3\"}",
+     "xmas_scan-108: xmas_scan {\"ports\": 100, \"speed\": \"-T4\"}",
+     "xmas_scan-109: xmas_scan {\"ports\": 100, \"speed\": \"-T2\"}",
+     "xmas_scan-110: xmas_scan {\"ports\": 100, \"speed\": \"-T4\"}"
+    ]
+   },
+   "false_alerts_per_hour_everyday": 3547.9993238705865,
+   "false_alerts_per_hour_awkward": 4732.724349280417
+  },
+  "new": {
+   "scan": {
+    "attacks": 50,
+    "caught": 40,
+    "recall": 0.8,
+    "alerts": 43,
+    "true_alerts": 40,
+    "false_alerts": 3,
+    "precision": 0.9302325581395349,
+    "alerts_per_caught_attack": 1.0,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 3,
+    "false_alerts_per_hour": 1.4991651114097608,
+    "median_seconds_to_detect": 0.15979337692260742,
+    "missed": [
+     "slow_scan-101: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-102: slow_scan {\"ports\": 20, \"delay_seconds\": 8}",
+     "slow_scan-103: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-104: slow_scan {\"ports\": 32, \"delay_seconds\": 5}",
+     "slow_scan-105: slow_scan {\"ports\": 32, \"delay_seconds\": 5}",
+     "slow_scan-106: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-107: slow_scan {\"ports\": 32, \"delay_seconds\": 5}",
+     "slow_scan-108: slow_scan {\"ports\": 32, \"delay_seconds\": 5}",
+     "slow_scan-109: slow_scan {\"ports\": 20, \"delay_seconds\": 8}",
+     "slow_scan-110: slow_scan {\"ports\": 26, \"delay_seconds\": 6}"
+    ]
+   },
+   "arp": {
+    "attacks": 10,
+    "caught": 10,
+    "recall": 1.0,
+    "alerts": 10,
+    "true_alerts": 10,
+    "false_alerts": 0,
+    "precision": 1.0,
+    "alerts_per_caught_attack": 1.0,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 0,
+    "false_alerts_per_hour": 0.0,
+    "median_seconds_to_detect": 0.5807712078094482,
+    "missed": []
+   },
+   "icmp": {
+    "attacks": 10,
+    "caught": 10,
+    "recall": 1.0,
+    "alerts": 11,
+    "true_alerts": 10,
+    "false_alerts": 1,
+    "precision": 0.9090909090909091,
+    "alerts_per_caught_attack": 1.0,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 0,
+    "false_alerts_per_hour": 0.0,
+    "median_seconds_to_detect": 1.4272058010101318,
+    "missed": []
+   },
+   "dns": {
+    "attacks": 10,
+    "caught": 8,
+    "recall": 0.8,
+    "alerts": 10,
+    "true_alerts": 8,
+    "false_alerts": 2,
+    "precision": 0.8,
+    "alerts_per_caught_attack": 1.0,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 2,
+    "false_alerts_per_hour": 0.9994434076065072,
+    "median_seconds_to_detect": 9.241773843765259,
+    "missed": [
+     "dns_tunnel-106: dns_tunnel {\"encoding\": \"hex\", \"bytes_per_query\": 30, \"queries_per_second\": 0.5, \"tcp\": false}",
+     "dns_tunnel-107: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 10, \"queries_per_second\": 0.5, \"tcp\": false}"
+    ]
+   },
+   "all": {
+    "attacks": 80,
+    "caught": 68,
+    "recall": 0.85,
+    "alerts": 74,
+    "true_alerts": 68,
+    "false_alerts": 6,
+    "precision": 0.918918918918919,
+    "alerts_per_caught_attack": 1.0,
+    "normal_hours": 2.001113804722222,
+    "normal_false_alerts": 5,
+    "false_alerts_per_hour": 2.498608519016268,
+    "median_seconds_to_detect": 0.5807712078094482,
+    "missed": [
+     "dns_tunnel-106: dns_tunnel {\"encoding\": \"hex\", \"bytes_per_query\": 30, \"queries_per_second\": 0.5, \"tcp\": false}",
+     "dns_tunnel-107: dns_tunnel {\"encoding\": \"base32\", \"bytes_per_query\": 10, \"queries_per_second\": 0.5, \"tcp\": false}",
+     "slow_scan-101: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-102: slow_scan {\"ports\": 20, \"delay_seconds\": 8}",
+     "slow_scan-103: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-104: slow_scan {\"ports\": 32, \"delay_seconds\": 5}",
+     "slow_scan-105: slow_scan {\"ports\": 32, \"delay_seconds\": 5}",
+     "slow_scan-106: slow_scan {\"ports\": 26, \"delay_seconds\": 6}",
+     "slow_scan-107: slow_scan {\"ports\": 32, \"delay_seconds\": 5}",
+     "slow_scan-108: slow_scan {\"ports\": 32, \"delay_seconds\": 5}",
+     "slow_scan-109: slow_scan {\"ports\": 20, \"delay_seconds\": 8}",
+     "slow_scan-110: slow_scan {\"ports\": 26, \"delay_seconds\": 6}"
+    ]
+   },
+   "false_alerts_per_hour_everyday": 0.0,
+   "false_alerts_per_hour_awkward": 4.981815104505703
+  }
+ },
+ "sweeps": {
+  "SYN scan: ports": {
+   "section": "scan",
+   "attacks": 16,
+   "points": [
+    [
+     {
+      "vertical_ports": 5
+     },
+     1.0,
+     2.97170310459409,
+     true
+    ],
+    [
+     {
+      "vertical_ports": 8
+     },
+     1.0,
+     2.97170310459409,
+     true
+    ],
+    [
+     {
+      "vertical_ports": 10
+     },
+     0.75,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "vertical_ports": 12
+     },
+     0.625,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "vertical_ports": 15
+     },
+     0.5,
+     6.933973910719543,
+     true
+    ],
+    [
+     {
+      "vertical_ports": 18
+     },
+     0.5,
+     7.9245416122509065,
+     true
+    ],
+    [
+     {
+      "vertical_ports": 20
+     },
+     0.5,
+     7.9245416122509065,
+     true
+    ],
+    [
+     {
+      "vertical_ports": 25
+     },
+     0.5,
+     0.9905677015313633,
+     true
+    ],
+    [
+     {
+      "vertical_ports": 30
+     },
+     0.5,
+     0.0,
+     false
+    ],
+    [
+     {
+      "vertical_ports": 40
+     },
+     0.5,
+     0.0,
+     false
+    ],
+    [
+     {
+      "vertical_ports": 60
+     },
+     0.5,
+     0.0,
+     false
+    ],
+    [
+     {
+      "vertical_ports": 100
+     },
+     0.5,
+     0.0,
+     false
+    ]
+   ],
+   "chosen_by_rule": {
+    "vertical_ports": 25
+   },
+   "in_config": {
+    "vertical_ports": 25
+   },
+   "agrees": true
+  },
+  "FIN, NULL, Xmas scan: ports": {
+   "section": "scan",
+   "attacks": 24,
+   "points": [
+    [
+     {
+      "stealth_ports": 1
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "stealth_ports": 2
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "stealth_ports": 3
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "stealth_ports": 5
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "stealth_ports": 8
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "stealth_ports": 10
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "stealth_ports": 20
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "stealth_ports": 50
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "stealth_ports": 100
+     },
+     1.0,
+     0.0,
+     true
+    ]
+   ],
+   "chosen_by_rule": {
+    "stealth_ports": 8
+   },
+   "in_config": {
+    "stealth_ports": 8
+   },
+   "agrees": true
+  },
+  "Ping flood: pings per source": {
+   "section": "icmp",
+   "attacks": 3,
+   "points": [
+    [
+     {
+      "per_source": 10
+     },
+     1.0,
+     12.877380119907723,
+     false
+    ],
+    [
+     {
+      "per_source": 20
+     },
+     1.0,
+     2.97170310459409,
+     true
+    ],
+    [
+     {
+      "per_source": 30
+     },
+     1.0,
+     10.896244716844997,
+     true
+    ],
+    [
+     {
+      "per_source": 40
+     },
+     1.0,
+     10.896244716844997,
+     true
+    ],
+    [
+     {
+      "per_source": 50
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_source": 60
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_source": 80
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_source": 100
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_source": 150
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_source": 200
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_source": 400
+     },
+     0.6666666666666666,
+     0.0,
+     true
+    ]
+   ],
+   "chosen_by_rule": {
+    "per_source": 80
+   },
+   "in_config": {
+    "per_source": 80
+   },
+   "agrees": true
+  },
+  "Spoofed flood: pings per target": {
+   "section": "icmp",
+   "attacks": 5,
+   "points": [
+    [
+     {
+      "per_target": 10
+     },
+     1.0,
+     12.877380119907723,
+     false
+    ],
+    [
+     {
+      "per_target": 20
+     },
+     1.0,
+     2.97170310459409,
+     true
+    ],
+    [
+     {
+      "per_target": 30
+     },
+     1.0,
+     10.896244716844997,
+     true
+    ],
+    [
+     {
+      "per_target": 40
+     },
+     1.0,
+     10.896244716844997,
+     true
+    ],
+    [
+     {
+      "per_target": 50
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_target": 60
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_target": 80
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_target": 100
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_target": 150
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_target": 200
+     },
+     1.0,
+     0.0,
+     true
+    ],
+    [
+     {
+      "per_target": 400
+     },
+     0.4,
+     0.0,
+     true
+    ]
+   ],
+   "chosen_by_rule": {
+    "per_target": 80
+   },
+   "in_config": {
+    "per_target": 80
+   },
+   "agrees": true
+  },
+  "DNS tunnel: unique names": {
+   "section": "dns",
+   "attacks": 8,
+   "points": [
+    [
+     {
+      "unique_subdomains": 5,
+      "min_entropy_bits": 2.0
+     },
+     1.0,
+     166.41537385726903,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 5,
+      "min_entropy_bits": 2.5
+     },
+     1.0,
+     41.60384346431726,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 5,
+      "min_entropy_bits": 3.0
+     },
+     1.0,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 5,
+      "min_entropy_bits": 3.25
+     },
+     1.0,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 5,
+      "min_entropy_bits": 3.5
+     },
+     1.0,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 5,
+      "min_entropy_bits": 3.75
+     },
+     0.875,
+     6.933973910719543,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 10,
+      "min_entropy_bits": 2.0
+     },
+     1.0,
+     15.849083224501813,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 10,
+      "min_entropy_bits": 2.5
+     },
+     1.0,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 10,
+      "min_entropy_bits": 3.0
+     },
+     1.0,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 10,
+      "min_entropy_bits": 3.25
+     },
+     1.0,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 10,
+      "min_entropy_bits": 3.5
+     },
+     1.0,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 10,
+      "min_entropy_bits": 3.75
+     },
+     0.75,
+     6.933973910719543,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 15,
+      "min_entropy_bits": 2.0
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 15,
+      "min_entropy_bits": 2.5
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 15,
+      "min_entropy_bits": 3.0
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 15,
+      "min_entropy_bits": 3.25
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 15,
+      "min_entropy_bits": 3.5
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 15,
+      "min_entropy_bits": 3.75
+     },
+     0.75,
+     7.9245416122509065,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 20,
+      "min_entropy_bits": 2.0
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 20,
+      "min_entropy_bits": 2.5
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 20,
+      "min_entropy_bits": 3.0
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 20,
+      "min_entropy_bits": 3.25
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 20,
+      "min_entropy_bits": 3.5
+     },
+     1.0,
+     5.94340620918818,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 20,
+      "min_entropy_bits": 3.75
+     },
+     0.75,
+     7.9245416122509065,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 25,
+      "min_entropy_bits": 2.0
+     },
+     0.5,
+     6.933973910719543,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 25,
+      "min_entropy_bits": 2.5
+     },
+     0.5,
+     6.933973910719543,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 25,
+      "min_entropy_bits": 3.0
+     },
+     0.5,
+     6.933973910719543,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 25,
+      "min_entropy_bits": 3.25
+     },
+     0.5,
+     6.933973910719543,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 25,
+      "min_entropy_bits": 3.5
+     },
+     0.5,
+     6.933973910719543,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 25,
+      "min_entropy_bits": 3.75
+     },
+     0.375,
+     8.91510931378227,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 30,
+      "min_entropy_bits": 2.0
+     },
+     0.5,
+     7.9245416122509065,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 30,
+      "min_entropy_bits": 2.5
+     },
+     0.5,
+     7.9245416122509065,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 30,
+      "min_entropy_bits": 3.0
+     },
+     0.5,
+     7.9245416122509065,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 30,
+      "min_entropy_bits": 3.25
+     },
+     0.5,
+     7.9245416122509065,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 30,
+      "min_entropy_bits": 3.5
+     },
+     0.5,
+     7.9245416122509065,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 30,
+      "min_entropy_bits": 3.75
+     },
+     0.375,
+     8.91510931378227,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 40,
+      "min_entropy_bits": 2.0
+     },
+     0.5,
+     8.91510931378227,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 40,
+      "min_entropy_bits": 2.5
+     },
+     0.5,
+     8.91510931378227,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 40,
+      "min_entropy_bits": 3.0
+     },
+     0.5,
+     8.91510931378227,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 40,
+      "min_entropy_bits": 3.25
+     },
+     0.5,
+     8.91510931378227,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 40,
+      "min_entropy_bits": 3.5
+     },
+     0.5,
+     8.91510931378227,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 40,
+      "min_entropy_bits": 3.75
+     },
+     0.375,
+     8.91510931378227,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 50,
+      "min_entropy_bits": 2.0
+     },
+     0.5,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 50,
+      "min_entropy_bits": 2.5
+     },
+     0.5,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 50,
+      "min_entropy_bits": 3.0
+     },
+     0.5,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 50,
+      "min_entropy_bits": 3.25
+     },
+     0.5,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 50,
+      "min_entropy_bits": 3.5
+     },
+     0.5,
+     3.9622708061254532,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 50,
+      "min_entropy_bits": 3.75
+     },
+     0.375,
+     2.97170310459409,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 60,
+      "min_entropy_bits": 2.0
+     },
+     0.5,
+     0.9905677015313633,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 60,
+      "min_entropy_bits": 2.5
+     },
+     0.5,
+     0.9905677015313633,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 60,
+      "min_entropy_bits": 3.0
+     },
+     0.5,
+     0.9905677015313633,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 60,
+      "min_entropy_bits": 3.25
+     },
+     0.5,
+     0.9905677015313633,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 60,
+      "min_entropy_bits": 3.5
+     },
+     0.5,
+     0.9905677015313633,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 60,
+      "min_entropy_bits": 3.75
+     },
+     0.375,
+     0.9905677015313633,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 80,
+      "min_entropy_bits": 2.0
+     },
+     0.5,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 80,
+      "min_entropy_bits": 2.5
+     },
+     0.5,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 80,
+      "min_entropy_bits": 3.0
+     },
+     0.5,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 80,
+      "min_entropy_bits": 3.25
+     },
+     0.5,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 80,
+      "min_entropy_bits": 3.5
+     },
+     0.5,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 80,
+      "min_entropy_bits": 3.75
+     },
+     0.375,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 100,
+      "min_entropy_bits": 2.0
+     },
+     0.375,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 100,
+      "min_entropy_bits": 2.5
+     },
+     0.375,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 100,
+      "min_entropy_bits": 3.0
+     },
+     0.375,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 100,
+      "min_entropy_bits": 3.25
+     },
+     0.375,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 100,
+      "min_entropy_bits": 3.5
+     },
+     0.375,
+     0.0,
+     true
+    ],
+    [
+     {
+      "unique_subdomains": 100,
+      "min_entropy_bits": 3.75
+     },
+     0.25,
+     0.0,
+     true
+    ]
+   ],
+   "chosen_by_rule": {
+    "unique_subdomains": 60,
+    "min_entropy_bits": 3.0
+   },
+   "in_config": {
+    "unique_subdomains": 60,
+    "min_entropy_bits": 3.0
+   },
+   "agrees": true
+  }
+ }
+}

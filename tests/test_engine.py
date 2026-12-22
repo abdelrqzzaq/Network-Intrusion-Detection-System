@@ -1,6 +1,7 @@
 """Alert lifecycle, packet time, memory limits and configuration."""
 import json
 import re
+from datetime import datetime
 
 import pytest
 from scapy.all import DNS, DNSQR, IP, TCP, UDP
@@ -8,7 +9,7 @@ from scapy.all import DNS, DNSQR, IP, TCP, UDP
 from nids import config
 from nids.engine import Engine, analyse
 from nids.state import Windows
-from scenarios import CLIENT, port_scan, wire
+from scenarios import CLIENT, T0, port_scan, wire
 
 CFG = config.load()
 
@@ -19,7 +20,7 @@ def test_incident_lifecycle_and_count():
     for p in port_scan("S", 1000):
         engine.process(p)
     engine.finish()
-    assert [(a.status, a.count) for a in lines] == [("open", 15), ("closed", 1000)]
+    assert [(a.status, a.count) for a in lines] == [("open", CFG.scan.vertical_ports), ("closed", 1000)]
     assert lines[0].id == lines[1].id
 
 
@@ -33,8 +34,10 @@ def test_a_second_scan_after_a_quiet_minute_is_a_new_incident():
 def test_alert_uses_packet_time():
     alert = analyse(port_scan("S", 30, gap=1), CFG)[0]
     data = json.loads(alert.to_json())
-    assert data["time"] == "2023-11-14T22:13:34.000000+00:00"  # T0 + 14 s, the 15th port
-    assert data["threshold"] == {"name": "scan.vertical_ports", "value": 15, "window_seconds": 60}
+    limit = CFG.scan.vertical_ports
+    raised = datetime.fromisoformat(data["time"]).timestamp()
+    assert raised == T0 + limit - 1  # one port a second, so the last one needed arrives then
+    assert data["threshold"] == {"name": "scan.vertical_ports", "value": limit, "window_seconds": 60}
     assert data["attack_id"] == "T1046"
 
 

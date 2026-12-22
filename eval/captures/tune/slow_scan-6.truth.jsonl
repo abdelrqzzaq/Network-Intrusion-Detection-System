@@ -1,0 +1,1 @@
+{"scenario": "slow_scan", "start": 1797956615.495726, "end": 1797956791.7977145, "source": "172.30.21.66", "target": "172.30.21.20", "technique": "T1046", "detector": "scan", "alert_must_name": ["172.30.21.66"], "seed": 6, "params": {"ports": 20, "delay_seconds": 8}}

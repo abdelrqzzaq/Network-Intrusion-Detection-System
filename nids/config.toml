@@ -1,5 +1,6 @@
 # Every threshold the detectors use, with the reason for it.
-# These are starting values. Stage 3 tunes them against measured results.
+# "Tuned" values were chosen by the rule in eval/README.md, using the tuning captures only.
+# The others are judgement calls that the lab can't test.
 # Override any of them with: nids --config my.toml ...
 
 [engine]
@@ -11,9 +12,9 @@ max_items_per_key = 2000     # Far above every threshold below, so it limits mem
 
 [scan]
 window_seconds = 60              # Long enough to see default-speed scans, short enough to forget normal use.
-vertical_ports = 15              # Clients rarely open 15 different ports on one host within a minute.
+vertical_ports = 25  # Tuned. Below this, a client making many small transfers on new ports raises false alerts; 30 would miss a 29-port scan.
 horizontal_hosts = 15            # Counts failed connections only; normal browsing reaches many hosts but rarely fails.
-stealth_ports = 5                # Normal TCP does not send these flags, so far less evidence is needed.
+stealth_ports = 8  # Tuned, though any value from 1 to 100 scored the same. Normal TCP does not send these flags, so little evidence is needed.
 answer_timeout_seconds = 3       # Real servers answer in well under a second; 3 s allows one SYN retry.
 connection_ttl_seconds = 3600    # How long a FIN can still be matched to a handshake we saw.
 max_connections = 50000          # Bounds memory for pending and open connections during a SYN flood.
@@ -28,10 +29,10 @@ table_ttl_seconds = 86400  # After a silent day, a new MAC is more likely a reas
 
 [icmp]
 window_seconds = 10  # Floods are fast; a short window keeps slow pings from adding up.
-per_source = 50      # Default ping sends 1 a second, so this is five times that rate.
-per_target = 100     # Higher than per_source, because several monitors may ping one host.
+per_source = 80  # Tuned. A monitor pinging 4 times a second reaches 40; the slowest lab flood sends 100.
+per_target = 80  # Tuned. Same limit for the total a target receives, which catches floods from many addresses.
 
 [dns]
 window_seconds = 60     # Tunnels need steady queries to move data.
-unique_subdomains = 50  # Browsing rarely asks for 50 new names under one domain in a minute.
-min_entropy_bits = 3.5  # Average per name. Short readable names score under 3; base32 passes 3.5 at about 16 characters, hex at about 26.
+unique_subdomains = 60  # Tuned. A content network that names every object reaches about 50 a minute.
+min_entropy_bits = 3.0  # Tuned, but values from 2.0 to 3.5 scored the same. Average per name; short readable names score under 3.

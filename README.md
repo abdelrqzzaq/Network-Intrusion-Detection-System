@@ -15,22 +15,36 @@ python -m pytest
 
 Alerts are JSON Lines on standard output. Each incident has one `id`, with a line when it opens, a line if its severity rises, and a line with the final count when it closes.
 
-Thresholds and the reason for each are in [`nids/config.toml`](nids/config.toml). Override them with `nids --config my.toml ...`. They are starting values and have not been tuned on measured data yet.
+Thresholds and the reason for each are in [`nids/config.toml`](nids/config.toml). Override them with `nids --config my.toml ...`. The main ones were tuned on lab captures.
 
 ## Attack lab
 
 `make lab-up`, then `make attack SCENARIO=syn_scan`. It runs in an isolated Docker network. See [`lab/README.md`](lab/README.md).
 
+## Results
+
+<!-- results -->
+| Attack | Runs | Caught, before | Caught, after | False alerts per hour, before | After |
+|---|---:|---:|---:|---:|---:|
+| Port scan | 50 | 28% | 80% | 3,393.1 | 1.5 |
+| ARP spoofing | 10 | 100% | 100% | 0.0 | 0.0 |
+| Ping flood | 10 | 20% | 100% | 6.0 | 0.0 |
+| DNS tunnel | 10 | 20% | 80% | 743.1 | 1.0 |
+| **All** | 80 | 35% | 85% | 4,142.2 | 2.5 |
+<!-- end results -->
+
+"Before" is the original `nids.py`. Every number comes from `make eval`, on lab captures that were not used for tuning. More detail is in [`eval/results/results.md`](eval/results/results.md), and the scoring rules are in [`eval/README.md`](eval/README.md).
+
 ## What it misses
 
-- **Slow scans:** 14 ports a minute from one source stays under the limit.
+- **Slow scans:** all ten in the final captures. They try 8 to 12 ports a minute, and the limit is 25. A lower limit would raise false alarms on clients that make many small transfers.
+- **Slow DNS tunnels:** under 60 new names a minute, or names made of real words. DNS over HTTPS is invisible.
 - **Distributed scans:** each source is counted on its own.
-- **Other scan types:** ACK and UDP scans are not detected.
+- **Other scan types:** ACK and UDP scans.
 - **ARP poisoning that began before the sensor started**, unless the address is pinned in the config.
 - **IPv6 neighbour spoofing**, the IPv6 version of ARP spoofing.
 - **Floods other than ping**, such as SYN or UDP floods.
-- **Quiet DNS tunnels:** fewer than 50 new names a minute, short names, names made of real words, or DNS over HTTPS.
 - **Split traffic:** IP fragments and TCP segments are not reassembled.
 - **Memory limits:** a flood of spoofed sources can push another attacker's history out of the tables.
 
-It can also raise false alarms, for example on a client making many passive FTP transfers, or if the sensor sees only one direction of the traffic.
+It can also raise false alarms on a client making many passive FTP transfers, on a content network that names every object, or if the sensor sees only one direction of the traffic. A flood from one source sometimes raises a second alert for "many sources".

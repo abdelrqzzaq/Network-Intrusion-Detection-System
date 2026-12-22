@@ -1,0 +1,1 @@
+{"scenario": "xmas_scan", "start": 1797956012.924888, "end": 1797956055.3481467, "source": "172.30.38.66", "target": "172.30.38.20", "technique": "T1046", "detector": "scan", "alert_must_name": ["172.30.38.66"], "seed": 3, "params": {"ports": 100, "speed": "-T2"}}

@@ -1,0 +1,1 @@
+{"scenario": "dns_tunnel", "start": 1797956682.6938376, "end": 1797956722.999224, "source": "172.30.56.66", "target": "172.30.56.20", "technique": "T1071.004", "detector": "dns", "alert_must_name": ["172.30.56.66"], "seed": 106, "params": {"encoding": "hex", "bytes_per_query": 30, "queries_per_second": 0.5, "tcp": false}}

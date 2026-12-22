@@ -1,0 +1,1 @@
+{"scenario": "fin_scan", "start": 1797956078.796022, "end": 1797956080.234951, "source": "172.30.44.66", "target": "172.30.44.20", "technique": "T1046", "detector": "scan", "alert_must_name": ["172.30.44.66"], "seed": 101, "params": {"ports": 300, "speed": "-T4"}}

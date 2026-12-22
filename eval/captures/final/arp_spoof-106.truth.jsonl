@@ -1,0 +1,1 @@
+{"scenario": "arp_spoof", "start": 1797956681.6180835, "end": 1797956688.341437, "source": "172.30.54.66", "target": "172.30.54.20", "technique": "T1557.002", "detector": "arp", "alert_must_name": ["172.30.54.10"], "seed": 106, "params": {"replies": 10, "gap_seconds": 0.5, "stolen_address": "172.30.54.10"}}
