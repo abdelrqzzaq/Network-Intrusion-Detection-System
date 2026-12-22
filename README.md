@@ -9,13 +9,17 @@ Needs Python 3.11 or newer.
 ```
 pip install -e ".[dev]"
 nids pcap capture.pcap          # no root needed
-sudo nids live --iface eth0     # sudo needs the full path if you use a virtual environment
+sudo nids live --iface eth0     # needs tcpdump; sudo needs the full path if you use a virtual environment
 python -m pytest
 ```
 
 Alerts are JSON Lines on standard output. Each incident has one `id`, with a line when it opens, a line if its severity rises, and a line with the final count when it closes.
 
 Thresholds and the reason for each are in [`nids/config.toml`](nids/config.toml). Override them with `nids --config my.toml ...`. They are starting values and have not been tuned on measured data yet.
+
+## Attack lab
+
+`make lab-up`, then `make attack SCENARIO=syn_scan`. It runs in an isolated Docker network. See [`lab/README.md`](lab/README.md).
 
 ## What it misses
 

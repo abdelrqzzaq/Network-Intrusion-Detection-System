@@ -23,4 +23,6 @@ nids = ["config.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "tests"]
+pythonpath = [".", "tests", "lab"]
+addopts = "-m 'not lab'"
+markers = ["lab: needs Docker and a running lab (make lab-up)"]

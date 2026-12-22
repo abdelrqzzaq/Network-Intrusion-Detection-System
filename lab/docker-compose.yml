@@ -1,0 +1,42 @@
+# LAB_NET lets several copies of the lab run side by side, each in its own part
+# of the lab subnet. lab/guard.py refuses anything outside 172.30.0.0/16.
+name: ${LAB_NAME:-nids-lab}
+
+x-box: &box
+  image: nids-lab  # built by `make lab-up`
+  pull_policy: never
+  init: true
+  stop_grace_period: 1s
+
+services:
+  target:
+    <<: *box
+    command: python target.py
+    networks: {lab: {ipv4_address: "${LAB_NET:-172.30.0}.20"}}
+    healthcheck:
+      test: python -c "import socket; socket.create_connection(('127.0.0.1', 20099), 1)"
+      interval: 1s
+      retries: 30
+
+  # Shares the target's network, so it sees exactly what the target sees.
+  sensor:
+    <<: *box
+    network_mode: service:target
+    depends_on: {target: {condition: service_healthy}}
+    volumes: ["../runs:/runs"]
+
+  client:
+    <<: *box
+    networks: {lab: {ipv4_address: "${LAB_NET:-172.30.0}.10"}}
+    cap_add: [NET_ADMIN]  # only to clear its own ARP cache before a run
+
+  attacker:
+    <<: *box
+    networks: {lab: {ipv4_address: "${LAB_NET:-172.30.0}.66"}}
+    depends_on: {target: {condition: service_healthy}}
+
+networks:
+  lab:
+    internal: true  # no route to the internet or the host's networks
+    ipam:
+      config: [{subnet: "${LAB_NET:-172.30.0}.0/24"}]

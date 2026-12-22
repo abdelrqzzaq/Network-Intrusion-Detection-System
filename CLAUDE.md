@@ -5,6 +5,8 @@ Build plan: `PLAN.md`. Work on one stage at a time.
 Run tests: `python -m pytest` (setup: `pip install -e ".[dev]"`). Thresholds live only in `nids/config.toml`.
 `legacy/nids_original.py` is the frozen "before" version used for comparison. Do not change it.
 
+Lab checks: `make lab-up && make lab-test` (Linux or WSL, needs Docker). `lab/guard.py` limits are fixed in code on purpose; never loosen them.
+
 ## Ground rules
 
 - **Attack traffic stays in the lab.** Attacks run only on the isolated Docker network or as packets written to pcap files. Never against campus, home, work or public addresses.
