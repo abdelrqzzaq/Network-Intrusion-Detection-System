@@ -6,6 +6,7 @@ import subprocess
 import pytest
 
 from eval import captures, cic
+from eval.score import GRACE_SECONDS
 from eval.sweep import choose
 from nids import config
 
@@ -46,7 +47,13 @@ def test_every_attack_capture_has_one_attack_inside_it():
 def test_cic_schedule_is_in_local_time():
     first = cic.scans()[0]
     assert first.label == "firewall on, 13:55-13:57"
-    assert (first.start, first.end) == (1499446500, 1499446679)  # 16:55:00 and 16:57:59 UTC
+    assert first.start == 1499446500  # 16:55:00 UTC
+
+
+def test_cic_windows_do_not_reach_the_next_minute():
+    """Otherwise a scan starting at 15:08:01 would count as catching the window that ended at 15:07."""
+    for scan in cic.scans():
+        assert (scan.end + GRACE_SECONDS) % 60 > 59
 
 
 @pytest.mark.skipif(not shutil.which("tcpdump"), reason="needs tcpdump")

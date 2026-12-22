@@ -8,6 +8,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 from eval import captures, charts
+from eval.readme import fill_readme
 from eval.score import Run, score
 from eval.sweep import SWEEPS, choose, table_check
 from nids import config
@@ -94,14 +95,6 @@ def short_table(final):
         rows.append(f"| {label} | {new['attacks']} | {_show(old['recall'], 'percent')} | {_show(new['recall'], 'percent')} "
                     f"| {_show(old['false_alerts_per_hour'], 'number')} | {_show(new['false_alerts_per_hour'], 'number')} |")
     return "\n".join(rows)
-
-
-def fill_readme(name, text):
-    """Replace the part of the README between two markers, so its numbers can't drift from the results."""
-    readme = Path(__file__).parent.parent / "README.md"
-    before, rest = readme.read_text(encoding="utf-8").split(f"<!-- {name} -->\n")
-    after = rest.split(f"<!-- end {name} -->")[1]
-    readme.write_text(f"{before}<!-- {name} -->\n{text}\n<!-- end {name} -->{after}", encoding="utf-8", newline="\n")
 
 
 def report(results):
