@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nids"
+version = "0.1.0"
+description = "A small network intrusion detection system"
+requires-python = ">=3.11"
+dependencies = ["scapy>=2.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+nids = "nids.cli:main"
+
+[tool.setuptools]
+packages = ["nids", "nids.detectors"]
+
+[tool.setuptools.package-data]
+nids = ["config.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

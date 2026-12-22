@@ -1,0 +1,37 @@
+# Every threshold the detectors use, with the reason for it.
+# These are starting values. Stage 3 tunes them against measured results.
+# Override any of them with: nids --config my.toml ...
+
+[engine]
+incident_quiet_seconds = 60  # Same length as the scan window, so one attack stays one alert.
+clock_reset_seconds = 60     # Smaller backward steps are packet reordering; larger ones mean a new capture.
+max_open_incidents = 10000   # Bounds memory if an attacker triggers alerts from many spoofed sources.
+max_keys = 10000             # Bounds memory per detector table; the least recently active entry is dropped first.
+max_items_per_key = 2000     # Far above every threshold below, so it limits memory without hiding an attack.
+
+[scan]
+window_seconds = 60              # Long enough to see default-speed scans, short enough to forget normal use.
+vertical_ports = 15              # Clients rarely open 15 different ports on one host within a minute.
+horizontal_hosts = 15            # Counts failed connections only; normal browsing reaches many hosts but rarely fails.
+stealth_ports = 5                # Normal TCP does not send these flags, so far less evidence is needed.
+answer_timeout_seconds = 3       # Real servers answer in well under a second; 3 s allows one SYN retry.
+connection_ttl_seconds = 3600    # How long a FIN can still be matched to a handshake we saw.
+max_connections = 50000          # Bounds memory for pending and open connections during a SYN flood.
+
+[arp]
+flip_window_seconds = 60   # A poisoner and the real host contradict each other within seconds.
+flips_for_high = 3         # One change can be new hardware; three in a minute is two hosts fighting over an address.
+table_ttl_seconds = 86400  # After a silent day, a new MAC is more likely a reassigned address than an attack.
+
+[arp.pinned]
+# "10.10.0.1" = "02:00:00:00:00:01"  # A pinned address alerts on any other MAC, even the first one seen.
+
+[icmp]
+window_seconds = 10  # Floods are fast; a short window keeps slow pings from adding up.
+per_source = 50      # Default ping sends 1 a second, so this is five times that rate.
+per_target = 100     # Higher than per_source, because several monitors may ping one host.
+
+[dns]
+window_seconds = 60     # Tunnels need steady queries to move data.
+unique_subdomains = 50  # Browsing rarely asks for 50 new names under one domain in a minute.
+min_entropy_bits = 3.5  # Average per name. Short readable names score under 3; base32 passes 3.5 at about 16 characters, hex at about 26.
