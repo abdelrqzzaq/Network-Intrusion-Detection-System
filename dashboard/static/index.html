@@ -10,68 +10,57 @@
 </head>
 <body>
 <header>
-  <h1>Network alerts</h1>
+  <h1>NIDS lab</h1>
   <p id="connection" role="status">Connecting</p>
+  <p id="totals"></p>
+  <label class="search">
+    <span class="sr">Search addresses and domains</span>
+    <input id="search" type="search" placeholder="Search addresses and domains" autocomplete="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd>
+  </label>
 </header>
+<p id="notice" role="status" hidden></p>
 <main>
-  <dl id="totals">
-    <div><dt>Open now</dt><dd id="total-open">0</dd></div>
-    <div><dt>High severity</dt><dd id="total-high">0</dd></div>
-    <div><dt>All alerts</dt><dd id="total-all">0</dd></div>
-  </dl>
-
-  <form id="filters">
-    <label>Detector
-      <select id="filter-detector">
-        <option value="">All</option>
-        <option value="scan">Port scan</option>
-        <option value="arp">ARP spoofing</option>
-        <option value="icmp">Ping flood</option>
-        <option value="dns">DNS tunnel</option>
-      </select>
-    </label>
-    <label>Severity
-      <select id="filter-severity">
-        <option value="">All</option>
-        <option value="high">High</option>
-        <option value="medium">Medium</option>
-      </select>
-    </label>
-    <label>Time
-      <select id="filter-time">
-        <option value="">Any time</option>
-        <option value="5">Last 5 minutes</option>
-        <option value="60">Last hour</option>
-        <option value="1440">Last day</option>
-      </select>
-    </label>
-    <label class="grow">Address or domain
-      <input id="filter-text" type="search" autocomplete="off" spellcheck="false">
-    </label>
-  </form>
-
   <section id="timeline" aria-label="Timeline">
-    <h2>Timeline</h2>
-    <div id="chart"></div>
+    <div class="bar">
+      <h2>Timeline</h2>
+      <div class="choices" role="group" aria-label="Severity" data-filter="severity">
+        <button type="button" data-value="" aria-pressed="true">All severities</button>
+        <button type="button" data-value="high" aria-pressed="false">High</button>
+        <button type="button" data-value="medium" aria-pressed="false">Medium</button>
+      </div>
+      <div class="choices" role="group" aria-label="Time" data-filter="minutes">
+        <button type="button" data-value="" aria-pressed="true">Any time</button>
+        <button type="button" data-value="5" aria-pressed="false">5 min</button>
+        <button type="button" data-value="60" aria-pressed="false">1 hour</button>
+        <button type="button" data-value="1440" aria-pressed="false">1 day</button>
+      </div>
+    </div>
+    <div id="lanes" role="group" aria-label="Detector">
+      <button type="button" class="lane" data-detector="scan" aria-pressed="false">Port scan <span></span></button>
+      <button type="button" class="lane" data-detector="arp" aria-pressed="false">ARP spoofing <span></span></button>
+      <button type="button" class="lane" data-detector="icmp" aria-pressed="false">Ping flood <span></span></button>
+      <button type="button" class="lane" data-detector="dns" aria-pressed="false">DNS tunnel <span></span></button>
+      <div id="chart"></div>
+    </div>
     <div id="tooltip" hidden></div>
   </section>
-
-  <div id="split">
-    <section aria-label="Alerts">
-      <h2>Alerts</h2>
-      <div class="scroll">
-        <table id="alerts">
-          <thead><tr><th>Severity</th><th>Alert</th><th>Source</th><th>Target</th><th class="number">Count</th><th>Time</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <p id="empty">No alerts yet. Start one with <code>make attack SCENARIO=syn_scan</code>.</p>
-      </div>
-    </section>
-    <section id="detail" aria-label="Selected alert" aria-live="polite">
-      <h2>Details</h2>
-      <p class="quiet">Select an alert to see the evidence.</p>
-    </section>
-  </div>
+  <section id="list" aria-label="Alerts" hidden>
+    <table id="alerts">
+      <thead><tr><th>Severity</th><th>Alert</th><th>Source</th><th>Target</th><th>Time</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="more" hidden></p>
+  </section>
+  <section id="detail" aria-label="Selected alert" hidden>
+    <h2 id="sentence"></h2>
+    <div id="limit"></div>
+    <div id="explanation"></div>
+    <div id="evidence"></div>
+    <dl id="facts"></dl>
+  </section>
+  <section id="empty" aria-label="Alerts"></section>
 </main>
+<p id="announce" class="sr" role="status"></p>
 </body>
 </html>

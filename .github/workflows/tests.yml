@@ -18,7 +18,7 @@ jobs:
         run: test "$(id -u)" -ne 0
       - run: python -m pytest
 
-  # Includes the hostile hostname test in a real browser.
+  # Checks the page in a real browser, including with a hostile hostname.
   dashboard:
     runs-on: ubuntu-latest
     steps:
@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install -e ".[dev,dashboard]" playwright
-      - run: python -m pytest -m "browser or not lab" tests/test_dashboard.py
+      - run: python -m pytest -m "browser or not lab" tests/test_dashboard.py tests/test_dashboard_page.py
 
   # The committed results must be exactly what `make eval` produces.
   eval:

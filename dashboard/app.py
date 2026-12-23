@@ -16,8 +16,8 @@ from dashboard.store import AlertStore
 STATIC = Path(__file__).with_name("static")
 POLL_SECONDS = 0.5
 HEADERS = {
-    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-                               "img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
+                               "connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache",
 }
 
@@ -49,12 +49,11 @@ def create_app(alerts, explainer):
     @app.get("/api/stream")
     async def stream():
         async def events():
-            sequence = 0
-            yield ": connected\n\n"
+            sequence, first = 0, True
             while True:
                 changed = await asyncio.to_thread(store.since, sequence)
-                if changed:
-                    sequence = changed[-1][0]
+                if changed or first:  # the first message, even an empty one, tells the page what is not new
+                    sequence, first = changed[-1][0] if changed else 0, False
                     yield f"data: {json.dumps([alert for _, alert in changed])}\n\n"
                 await asyncio.sleep(POLL_SECONDS)
         return StreamingResponse(events(), media_type="text/event-stream")

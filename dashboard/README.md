@@ -1,6 +1,6 @@
 # Dashboard
 
-Shows alerts as they arrive, with the evidence and the ATT&CK technique for each one.
+Shows alerts as they arrive: a timeline with a lane for each detector, the list, and the selected alert with its evidence and ATT&CK technique.
 
 ```
 pip install -e ".[dashboard]"
@@ -9,6 +9,15 @@ python -m dashboard --alerts alerts.jsonl    # or one file from `nids live` or `
 ```
 
 Open <http://127.0.0.1:8000>. It runs on your computer, outside the lab network, and reads the alert files through the shared `runs/` folder.
+
+## Reading the page
+
+- **Shapes and colours:** a red triangle is high severity and an amber circle is medium. Those two colours mean nothing else.
+- **The bar** compares what was seen with the limit that fired. It is left out when there is nothing to compare, such as a single MAC address change.
+- **Selection:** the newest alert is selected until you pick one. After that, new alerts are highlighted once but never take over.
+- **Filters:** click a lane name to see one detector, and again to go back. The timeline draws alerts that are too close to tell apart as one mark; the list has each one, up to the newest 500.
+- **Keys:** the up and down arrows move through alerts, `/` starts a search and `Escape` clears it.
+- **Theme:** dark or light, following your computer's setting.
 
 ## The Explain button
 
@@ -28,7 +37,8 @@ It uses Claude Opus 5.6 (`claude-opus-5-6`), which keeps requests for 30 days, w
 
 ## Why it is built this way
 
-- **Alert text is hostile.** Anyone can put instructions or HTML in a DNS name. Text goes to Claude as labelled, shortened JSON, and to the page as plain text only. A test sends a hostile hostname down both paths, including through a real browser.
+- **Alert text is hostile.** Anyone can put instructions or HTML in a DNS name. Text goes to Claude as labelled, shortened JSON, and to the page as plain text only. Tests send hostile hostnames down both paths, including through a real browser.
 - **Claude explains, it never acts.** It gets no tools, and there is no code that blocks a host, changes a threshold or closes an alert.
 - **Only alert fields are sent,** never packets.
 - **It is local.** It listens on `127.0.0.1` and refuses other host names. Another website can't trigger a paid request, because the button sends a header that browsers won't let other sites add.
+- **Nothing loads from outside.** Scripts, styles and fonts come from this folder, and the security headers block everything else. The fonts are IBM Plex, unmodified, under the [SIL Open Font License](static/fonts/LICENSE.txt).

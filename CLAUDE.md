@@ -5,7 +5,7 @@ Build plan: `PLAN.md`. Work on one stage at a time.
 Run tests: `python -m pytest` (setup: `pip install -e ".[dev]"`). Thresholds live only in `nids/config.toml`.
 `legacy/nids_original.py` is the frozen "before" version used for comparison. Do not change it.
 
-Dashboard tests: `python -m pytest -m "browser or not lab" tests/test_dashboard.py`. Every alert field is untrusted: `textContent` on the page, labelled JSON in the prompt.
+Dashboard tests: `python -m pytest -m "browser or not lab" tests/test_dashboard.py tests/test_dashboard_page.py`. Every alert field is untrusted: `textContent` on the page, labelled JSON in the prompt.
 
 Lab checks: `make lab-up && make lab-test` (Linux or WSL, needs Docker). `lab/guard.py` limits are fixed in code on purpose; never loosen them.
 
