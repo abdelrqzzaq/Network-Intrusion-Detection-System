@@ -74,7 +74,10 @@ class Explainer:
         self.cache_file, self.max_requests, self.requests = Path(cache), max_requests, 0
         self.live = any(os.environ.get(name) for name in CREDENTIALS) if live is None else live
         self.lock = threading.Lock()  # one request at a time, so two clicks can't pay twice
-        self.cache = json.loads(self.cache_file.read_text(encoding="utf-8")) if self.cache_file.exists() else {}
+        try:
+            self.cache = json.loads(self.cache_file.read_text(encoding="utf-8"))
+        except (FileNotFoundError, ValueError):  # none yet, or damaged: ask again rather than refuse to start
+            self.cache = {}
 
     def explain(self, alert):
         if not self.live:
@@ -88,7 +91,9 @@ class Explainer:
                 self.requests += 1
                 self.cache[key] = self._ask(request)
                 self.cache_file.parent.mkdir(parents=True, exist_ok=True)
-                self.cache_file.write_text(json.dumps(self.cache, indent=1), encoding="utf-8")
+                part = self.cache_file.with_suffix(".part")  # so an interrupted save can't damage paid answers
+                part.write_text(json.dumps(self.cache, indent=1), encoding="utf-8")
+                part.replace(self.cache_file)
             return self.cache[key] | {"origin": "claude"}
 
     def _ask(self, request):

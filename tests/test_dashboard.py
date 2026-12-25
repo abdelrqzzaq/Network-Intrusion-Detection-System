@@ -188,6 +188,26 @@ def test_store_skips_bad_lines(tmp_path):
     assert len(AlertStore(tmp_path).all()) == 1
 
 
+def test_store_skips_numbers_a_browser_cannot_read(tmp_path):
+    """Python accepts NaN and Infinity in JSON. A browser doesn't, and would show no alerts at all."""
+    write(tmp_path / "alerts.jsonl", '{"id": "x", "count": NaN}\n{"id": "y", "count": 1e999}\n' + json.dumps(alert()) + "\n")
+    assert [a["id"] for a in AlertStore(tmp_path).all()] == ["abc123def456"]
+
+
+@pytest.mark.parametrize("second", [
+    ["b0"], ["b0", "b1", "b2", "b3", "b4"],  # a file shorter than before, and one longer
+    ["a0", "b1", "b2", "b3", "b4"],          # the same capture with other limits can start with the same alert
+])
+def test_store_notices_a_file_that_starts_over(tmp_path, second):
+    """Running `nids pcap ... > alerts.jsonl` again empties the file and writes it from the top."""
+    store, path = AlertStore(tmp_path), tmp_path / "alerts.jsonl"
+    write(path, "".join(json.dumps(alert(id=name)) + "\n" for name in ["a0", "a1", "a2"]))
+    seen = store.since(0)[-1][0]
+    write(path, "".join(json.dumps(alert(id=name)) + "\n" for name in second), mode="w")
+    assert [a["id"] for _, a in store.since(seen)] == second
+    assert store.since(store.sequence) == []  # and it is only read once
+
+
 def test_store_is_bounded(tmp_path):
     write(tmp_path / "alerts.jsonl", "".join(json.dumps(alert(id=f"{i:012x}")) + "\n" for i in range(50)))
     assert [a["id"] for a in AlertStore(tmp_path, limit=10).all()] == [f"{i:012x}" for i in range(40, 50)]
@@ -258,6 +278,28 @@ def test_unusable_answers_are_errors_and_are_not_cached(api, tmp_path, reply):
     with pytest.raises(explain.ExplainError):
         explainer.explain(alert())
     assert not (tmp_path / "cache.json").exists()
+
+
+def test_a_damaged_cache_does_not_stop_the_dashboard(api, tmp_path):
+    cache = tmp_path / "cache.json"
+    cache.write_text('{"half an answer": ', encoding="utf-8")
+    assert explain.Explainer(cache=cache).explain(alert()) == ANSWER | {"origin": "claude"}
+    explain.Explainer(cache=cache).explain(alert())
+    assert len(api.requests) == 1  # the damaged file was replaced by a good one
+
+
+def test_an_interrupted_save_leaves_the_old_cache_alone(api, tmp_path, monkeypatch):
+    cache = tmp_path / "cache.json"
+    explain.Explainer(cache=cache).explain(alert())
+    before, write_text = cache.read_text(encoding="utf-8"), Path.write_text
+
+    def stop_half_way(self, text, **options):
+        write_text(self, text[:len(text) // 2], **options)
+        raise KeyboardInterrupt
+    monkeypatch.setattr(Path, "write_text", stop_half_way)
+    with pytest.raises(KeyboardInterrupt):
+        explain.Explainer(cache=cache).explain(alert(count=2))
+    assert cache.read_text(encoding="utf-8") == before
 
 
 def test_requests_are_capped(api, tmp_path):

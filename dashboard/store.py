@@ -10,7 +10,7 @@ class AlertStore:
 
     def __init__(self, path, limit=5000):
         self.path, self.limit = Path(path), limit
-        self.offsets = {}
+        self.read = {}  # file -> (how far it has been read, the last line read)
         self.alerts = OrderedDict()  # id -> (sequence number, alert)
         self.sequence = 0
         self.lock = threading.Lock()
@@ -21,19 +21,27 @@ class AlertStore:
     def _poll(self):
         for file in self._files():
             try:
-                with open(file, "rb") as f:
-                    f.seek(self.offsets.get(file, 0))
-                    data = f.read()
+                for line in self._new_lines(file):
+                    self._add(line)
             except FileNotFoundError:
                 continue
-            whole = data[:data.rfind(b"\n") + 1]  # the sensor may be half way through a line
-            self.offsets[file] = self.offsets.get(file, 0) + len(whole)
-            for line in whole.splitlines():
-                self._add(line)
+
+    def _new_lines(self, file):
+        """Whole lines added since the last look. A file that was written again is read from the top."""
+        offset, last = self.read.get(file, (0, b""))
+        with open(file, "rb") as f:
+            f.seek(offset - len(last))
+            if f.read(len(last)) != last:
+                offset, last = f.seek(0), b""
+            data = f.read()
+        whole = data[:data.rfind(b"\n") + 1]  # the sensor may be half way through a line
+        self.read[file] = offset + len(whole), whole[whole.rfind(b"\n", 0, -1) + 1:] or last
+        return whole.splitlines()
 
     def _add(self, line):
         try:
             alert = json.loads(line)
+            json.dumps(alert, allow_nan=False)  # Python reads NaN, but one would stop the page reading anything
         except ValueError:
             return
         if not isinstance(alert, dict) or not isinstance(alert.get("id"), str):
