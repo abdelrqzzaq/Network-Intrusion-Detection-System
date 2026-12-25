@@ -8,16 +8,17 @@ python -m dashboard                          # follows runs/, where the lab writ
 python -m dashboard --alerts alerts.jsonl    # or one file from `nids live` or `nids pcap`
 ```
 
-Open <http://127.0.0.1:8000>. It runs on your computer, outside the lab network, and reads the alert files through the shared `runs/` folder.
+Open <http://127.0.0.1:8000>. It runs on your computer, outside the lab network, and reads the alert files through the shared `runs/` folder. If you write a file again from the start, the page picks up the new alerts and keeps the old ones until you restart it.
 
 ## Reading the page
 
-- **Shapes and colours:** a red triangle is high severity and an amber circle is medium. Those two colours mean nothing else.
+- **Shapes and colours:** a red triangle is high severity and an amber circle is medium. Those two colours mean nothing else. Cyan means live, or something you can press.
+- **Open alerts** have a dotted line on the timeline, and say that their numbers aren't final. The sensor writes an alert when it is raised, when it becomes high severity and when it closes, and nothing in between.
 - **The bar** compares what was seen with the limit that fired. It is left out when there is nothing to compare, such as a single MAC address change.
-- **Selection:** the newest alert is selected until you pick one. After that, new alerts are highlighted once but never take over.
+- **Selection:** the newest alert is selected until you pick one. After that, new alerts are highlighted once but never take over. While you move the mouse over the list, new rows wait behind a button, so the one you are about to click doesn't move.
 - **Filters:** click a lane name to see one detector, and again to go back. The timeline draws alerts that are too close to tell apart as one mark; the list has each one, up to the newest 500.
-- **Keys:** the up and down arrows move through alerts, `/` starts a search and `Escape` clears it.
-- **Theme:** dark or light, following your computer's setting.
+- **Keys:** the up and down arrows move through alerts. `Enter` goes into the selected one, where the arrows scroll, and `Escape` comes back. `/` starts a search and `Escape` clears it.
+- **Theme:** dark or light, following your computer's setting. Reduced motion and high-contrast themes work too.
 
 ## The Explain button
 
@@ -37,7 +38,7 @@ It uses Claude Opus 5.6 (`claude-opus-5-6`), which keeps requests for 30 days, w
 
 ## Why it is built this way
 
-- **Alert text is hostile.** Anyone can put instructions or HTML in a DNS name. Text goes to Claude as labelled, shortened JSON, and to the page as plain text only. Tests send hostile hostnames down both paths, including through a real browser.
+- **Alert text is hostile.** Anyone can put instructions or HTML in a DNS name. Text goes to Claude as labelled, shortened JSON, and to the page as plain text only, with invisible and text-reordering characters spelled out, such as `\u202e`. Tests send hostile hostnames down both paths, including through a real browser.
 - **Claude explains, it never acts.** It gets no tools, and there is no code that blocks a host, changes a threshold or closes an alert.
 - **Only alert fields are sent,** never packets.
 - **It is local.** It listens on `127.0.0.1` and refuses other host names. Another website can't trigger a paid request, because the button sends a header that browsers won't let other sites add.

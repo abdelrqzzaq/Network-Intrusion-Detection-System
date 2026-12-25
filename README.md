@@ -2,7 +2,7 @@
 
 A network intrusion detector in Python, with a sandboxed lab that attacks it and a scoreboard that shows what it catches and what it misses.
 
-![Three lab attacks appearing on the dashboard as they happen](docs/demo.gif)
+![Three attacks recorded in the lab, replayed on the dashboard: a port scan, ARP spoofing and a DNS tunnel](docs/demo.gif)
 
 ## Results
 

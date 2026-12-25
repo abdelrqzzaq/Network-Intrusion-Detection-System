@@ -40,7 +40,7 @@ def create_app(alerts, explainer):
 
     @app.get("/api/status")
     def status():
-        return {"live_explanations": explainer.live}
+        return {"live_explanations": explainer.live, "following": str(alerts)}
 
     @app.get("/api/alerts")
     def alerts_now():

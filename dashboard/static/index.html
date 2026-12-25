@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F1F5F7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1A24">
 <title>NIDS lab: alerts</title>
 <link rel="icon" href="/static/icon.svg">
+<link rel="preload" href="/static/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/IBMPlexSans-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/IBMPlexMono-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/style.css">
 <script type="module" src="/static/app.js"></script>
 </head>
@@ -13,21 +19,22 @@
   <h1>NIDS lab</h1>
   <p id="connection" role="status">Connecting</p>
   <p id="totals"></p>
+  <button type="button" id="clear" class="quiet" hidden>Clear filters</button>
+  <p id="notice" role="status" hidden></p>
   <label class="search">
     <span class="sr">Search addresses and domains</span>
     <input id="search" type="search" placeholder="Search addresses and domains" autocomplete="off" spellcheck="false">
     <kbd aria-hidden="true">/</kbd>
   </label>
 </header>
-<p id="notice" role="status" hidden></p>
 <main>
   <section id="timeline" aria-label="Timeline">
     <div class="bar">
       <h2>Timeline</h2>
       <div class="choices" role="group" aria-label="Severity" data-filter="severity">
         <button type="button" data-value="" aria-pressed="true">All severities</button>
-        <button type="button" data-value="high" aria-pressed="false">High</button>
-        <button type="button" data-value="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-value="high" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="high" d="M8 1L15 13.5H1Z"/></svg>High</button>
+        <button type="button" data-value="medium" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="medium" cx="8" cy="8" r="6"/></svg>Medium</button>
       </div>
       <div class="choices" role="group" aria-label="Time" data-filter="minutes">
         <button type="button" data-value="" aria-pressed="true">Any time</button>
@@ -47,13 +54,20 @@
   </section>
   <section id="list" aria-label="Alerts" hidden>
     <table id="alerts">
-      <thead><tr><th>Severity</th><th>Alert</th><th>Source</th><th>Target</th><th>Time</th></tr></thead>
+      <thead><tr><th>Severity</th><th>Alert <button type="button" id="held" hidden></button></th><th>Source</th><th>Target</th><th>Time</th></tr></thead>
       <tbody></tbody>
     </table>
     <p id="more" hidden></p>
+    <p id="keys">
+      <kbd><svg viewBox="0 0 10 10" role="img" aria-label="Up"><path d="M5 9V1M1.5 4.5L5 1l3.5 3.5"/></svg></kbd>
+      <kbd><svg viewBox="0 0 10 10" role="img" aria-label="Down"><path d="M5 1v8M1.5 5.5L5 9l3.5-3.5"/></svg></kbd>
+      to move, <kbd>Enter</kbd> to read, <kbd>Esc</kbd> to come back
+    </p>
   </section>
-  <section id="detail" aria-label="Selected alert" hidden>
+  <section id="detail" aria-label="Selected alert" tabindex="0" hidden>
+    <button type="button" id="back" class="quiet">Back to the list</button>
     <h2 id="sentence"></h2>
+    <p id="ongoing"></p>
     <div id="limit"></div>
     <div id="explanation"></div>
     <div id="evidence"></div>

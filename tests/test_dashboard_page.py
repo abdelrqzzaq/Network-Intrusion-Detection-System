@@ -1,4 +1,5 @@
 """What the dashboard page shows and how it behaves, checked in a real browser."""
+import base64
 import json
 import os
 import re
@@ -94,6 +95,13 @@ def test_no_decoration_the_design_rules_out():
     assert not re.search(r"gradient|box-shadow|text-shadow|backdrop-filter|blur\(|uppercase", style)
 
 
+def test_hover_styles_are_only_for_pointers_that_can_hover():
+    """On a touch screen a hover style stays on after the tap."""
+    before, inside = (STATIC / "style.css").read_text(encoding="utf-8").split("@media (hover: hover) and (pointer: fine) {")
+    block = inside[:inside.index("\n}")]
+    assert ":hover" in block and ":hover" not in before + inside[len(block):]
+
+
 # --- in a browser ---
 
 @pytest.fixture(scope="module")
@@ -111,7 +119,7 @@ def dashboard(browser, tmp_path):
     """dashboard(alerts) opens the page. `page.add(alert)` writes one more to the file it follows."""
     cleanup = []
 
-    def open_page(alerts, explainer=None, width=1440, height=900, **options):
+    def open_page(alerts, explainer=None, width=1440, height=900, now=None, **options):
         path = tmp_path / "alerts.jsonl"
         path.write_text("".join(json.dumps(a) + "\n" for a in alerts), encoding="utf-8")
         server = running(create_app(tmp_path, explainer or explain.Explainer(cache=tmp_path / "c.json", live=False)))
@@ -122,6 +130,8 @@ def dashboard(browser, tmp_path):
         page.on("pageerror", lambda e: page.problems.append(str(e)))
         page.on("dialog", lambda d: (page.problems.append(d.message), d.dismiss()))
         page.on("console", lambda m: page.problems.append(m.text) if m.type == "error" else None)
+        if now:
+            page.clock.install(time=now)
         page.goto(url)
         page.locator("#connection.live").wait_for()
 
@@ -143,6 +153,26 @@ def dashboard(browser, tmp_path):
 
 def text(page, selector):
     return re.sub(r"\s+", " ", page.locator(selector).inner_text())
+
+
+def contrast_on_screen(browser, page, label):
+    """Between the lightest and darkest pixel where the text is, because styles alone don't show what is drawn."""
+    area = label.evaluate("""e => { const range = document.createRange(); range.selectNodeContents(e);
+        const r = range.getBoundingClientRect(); return { x: r.x + 1, y: r.y + 1, width: r.width - 2, height: r.height - 2 }; }""")
+    picture, blank = base64.b64encode(page.screenshot(clip=area)).decode(), browser.new_page()
+    try:
+        return blank.evaluate("""async picture => {
+            const image = await createImageBitmap(new Blob([Uint8Array.from(atob(picture), c => c.charCodeAt(0))]));
+            const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+            canvas.drawImage(image, 0, 0);
+            const { data } = canvas.getImageData(0, 0, image.width, image.height), light = [];
+            for (let i = 0; i < data.length; i += 4) {
+                const [r, g, b] = [...data.slice(i, i + 3)].map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+                light.push(0.2126 * r + 0.7152 * g + 0.0722 * b);
+            }
+            return (Math.max(...light) + 0.05) / (Math.min(...light) + 0.05); }""", picture)
+    finally:
+        blank.close()
 
 
 def rows(page):
@@ -229,9 +259,66 @@ def test_newest_alert_is_selected_until_the_reader_picks_one(dashboard):
     page.add(scan(3))
     current(page, 3)  # nobody has picked yet, so it follows
     rows(page).nth(2).click()
+    page.mouse.move(700, 20)
     page.add(scan(4))
     page.locator(f'#alerts tr[data-id="{4:012x}"]').wait_for()
     assert selected(page) == f"{1:012x}"  # a new alert never takes the page away from the reader
+
+
+@pytest.mark.browser
+def test_rows_stay_put_while_the_mouse_is_on_the_list(dashboard):
+    """A row that arrives pushes the others down, just as the reader is about to click one of them."""
+    page = dashboard([scan(1), scan(2), scan(3)])
+    rows(page).nth(1).hover()
+    page.add(tunnel(4))
+    page.get_by_role("button", name="1 new alert").wait_for()
+    assert rows(page).count() == 3 and text(page, "#totals").startswith("4 alerts")  # the rest of the page shows it at once
+    page.mouse.down()
+    page.mouse.up()
+    assert selected(page) == f"{2:012x}"  # the row that was under the mouse all along
+    page.mouse.move(700, 20)
+    page.locator(f'tr.new[data-id="{4:012x}"]').wait_for()
+    assert selected(page) == f"{2:012x}" and not page.locator("#held").is_visible()
+
+    rows(page).nth(1).hover()
+    page.add(scan(5))
+    page.add(scan(6))
+    page.get_by_role("button", name="2 new alerts").click()
+    assert rows(page).count() == 6 and page.locator("tr.new").count() >= 2
+    assert page.problems == []
+
+
+@pytest.mark.browser
+def test_a_mouse_at_rest_does_not_hold_rows_back(dashboard):
+    """Someone watching the page may leave the mouse anywhere, and must still see alerts arrive."""
+    page = dashboard([scan(1), scan(2)])
+    rows(page).nth(1).hover()
+    page.add(tunnel(3))
+    page.get_by_role("button", name="1 new alert").wait_for()
+    page.locator(f'tr.new[data-id="{3:012x}"]').wait_for()  # without another move
+    assert selected(page) == f"{3:012x}"
+
+
+@pytest.mark.browser
+def test_alerts_that_arrive_in_a_background_tab_are_highlighted_on_return(dashboard):
+    page = dashboard([scan(1)])
+    page.evaluate("""() => { Object.defineProperty(document, "hidden", { value: true, configurable: true });
+        window.frames_due = []; window.requestAnimationFrame = f => frames_due.push(f); }""")  # browsers draw nothing in a hidden tab
+    page.add(scan(2))
+    page.wait_for_timeout(3500)  # longer than the highlight lasts
+    page.evaluate("""() => { Object.defineProperty(document, "hidden", { value: false, configurable: true });
+        document.dispatchEvent(new Event("visibilitychange")); frames_due.forEach(f => f()); }""")
+    assert page.locator(f'tr.new[data-id="{2:012x}"]').count() == 1
+
+
+@pytest.mark.browser
+def test_alerts_get_their_date_when_the_day_ends(dashboard):
+    """A page left open overnight must not make yesterday's alerts look like today's."""
+    late = datetime(2026, 12, 22, 23, 58, tzinfo=timezone.utc)
+    page = dashboard([scan(1, seconds=(late - START).total_seconds())], timezone_id="UTC", now=late + timedelta(minutes=1))
+    assert page.locator("#alerts .date").count() == 0 and "Dec 22" not in text(page, "#facts")
+    page.clock.run_for(120_000)
+    assert text(page, "#alerts .date") == "Dec 22" and "Dec 22 23:58:00" in text(page, "#facts")
 
 
 @pytest.mark.browser
@@ -298,6 +385,103 @@ def test_keyboard(dashboard):
 
 
 @pytest.mark.browser
+def test_keyboard_goes_into_an_alert_and_back(dashboard):
+    page = dashboard(ONE_OF_EACH, height=620)
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.id") == "detail"
+    page.keyboard.press("ArrowDown")  # now it scrolls what is being read
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.querySelector('#detail').scrollTop") > 0
+    assert selected(page) == f"{4:012x}"
+    page.keyboard.press("Escape")
+    assert page.evaluate("document.activeElement.dataset.id") == f"{4:012x}"
+    page.keyboard.press("ArrowDown")
+    assert selected(page) == f"{3:012x}"
+
+
+@pytest.mark.browser
+def test_an_update_does_not_lose_the_readers_place(dashboard):
+    name, still_open = "q" * 300 + ".t", tunnel(1, status="open")
+    still_open["evidence"]["sample_subdomains"] = [name]
+    page = dashboard([still_open])
+    page.get_by_role("button", name="Show all").click()
+    page.get_by_role("link", name="T1071.004").focus()
+    page.locator("#sentence .mono").first.evaluate("e => getSelection().selectAllChildren(e)")
+    page.add(still_open | {"status": "closed", "count": 4321, "evidence": still_open["evidence"] | {"unique_subdomains_in_window": 500}})
+    page.locator("#facts").get_by_text("4,321").wait_for()
+    assert "looked up 500 " in text(page, "#sentence")
+    assert page.evaluate("document.activeElement.textContent").startswith("T1071.004")
+    assert page.evaluate("getSelection().toString()") == "172.30.0.66"
+    assert name in page.locator("#evidence").inner_text()
+    assert page.problems == []
+
+
+@pytest.mark.browser
+def test_an_open_alert_says_its_numbers_are_not_final(dashboard):
+    """The sensor writes an alert when it is raised, when it gets worse and when it closes, and nothing in between."""
+    page = dashboard([arp(status="open")])
+    assert "Still open. The numbers here are from when it was raised" in text(page, "#detail")
+    page.add(arp(status="escalated", severity="high", changes=3, value=3, name="arp.flips_for_high"))
+    page.get_by_text("from when it became high severity").wait_for()
+    page.add(arp(status="closed", severity="high", changes=3, value=3, name="arp.flips_for_high"))
+    page.get_by_text("Still open").wait_for(state="detached")
+    assert "(lasted 5 seconds)" in text(page, "#facts")
+
+
+@pytest.mark.browser
+def test_missing_values_are_called_unknown(dashboard):
+    nothing = dict.fromkeys(scan(), None) | {"id": "all-empty"}
+    page = dashboard([{"id": "only-an-id"}, nothing])
+    for index in range(2):
+        rows(page).nth(index).click()
+        assert "unknown" in text(page, "#facts")
+        assert not re.search(r"undefined|null|NaN|\[object", page.locator("main").inner_text(), re.I)
+    assert text(page, "#totals") == "2 alerts, 0 high, 0 open"
+    assert page.problems == []
+
+
+@pytest.mark.browser
+def test_characters_that_hide_or_reorder_text_are_spelled_out(dashboard):
+    """A right-to-left mark can make one domain look like another."""
+    page = dashboard([tunnel(target="ab\u202etset.lifxe\u202c\x1b[31m\x00.test", source="10.0.0.1\u200b")])
+    assert "ab\\u202etset.lifxe\\u202c\\x1b[31m\\x00.test" in text(page, "#sentence")
+    assert "10.0.0.1\\u200b" in text(page, "#facts")
+    assert page.evaluate("/[\\u0000-\\u0009\\u001b\\u200b\\u202a-\\u202e]/.test(document.querySelector('main').textContent)") is False
+
+
+@pytest.mark.browser
+def test_clearing_every_filter_at_once(dashboard):
+    page = dashboard(ONE_OF_EACH)
+    clear = page.get_by_role("button", name="Clear filters")
+    assert not clear.is_visible()
+    page.get_by_role("button", name="Medium", exact=True).locator("svg").click()  # the shape is part of the button
+    page.get_by_role("button", name="Port scan").click()
+    page.locator("#search").fill("172")
+    assert rows(page).count() == 1
+    clear.click()
+    assert rows(page).count() == 4 and page.locator("#search").input_value() == "" and not clear.is_visible()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("width", [1440, 960, 650, 390])
+def test_filtering_does_not_move_the_chart(dashboard, width):
+    """The button that clears the filters appears where there is already room for it."""
+    page = dashboard(ONE_OF_EACH, width=width)
+    page.evaluate("document.fonts.ready.then(() => true)")
+    place = page.locator("#chart").bounding_box()["y"]
+    page.get_by_role("button", name="Port scan").click()
+    assert page.get_by_role("button", name="Clear filters").is_visible()
+    assert page.locator("#chart").bounding_box()["y"] == place
+
+
+@pytest.mark.browser
+def test_empty_page_says_what_it_follows_and_how_to_raise_an_alert(dashboard, tmp_path):
+    page = dashboard([])
+    page.get_by_text(f"Watching {tmp_path}").wait_for()
+    assert "make lab-up make attack SCENARIO=syn_scan" in text(page, "#empty")
+
+
+@pytest.mark.browser
 def test_empty_states(dashboard):
     page = dashboard([])
     page.get_by_text("No alerts yet").wait_for()
@@ -335,9 +519,12 @@ def test_reconnecting_keeps_the_alerts_and_recovers(browser, tmp_path):
     try:
         page.goto(f"http://127.0.0.1:{port}")
         rows(page).first.wait_for()
+        page.evaluate("document.fonts.ready.then(() => true)")
+        place = rows(page).first.bounding_box()
         server.kill()
         page.locator("#notice").wait_for()
         assert text(page, "#connection") == "Reconnecting" and "out of date" in text(page, "#notice")
+        assert rows(page).first.bounding_box() == place  # the warning doesn't push the list away from the mouse
         assert rows(page).count() == 1 and text(page, "#sentence").endswith("tried 100 ports on 172.30.0.20")
         server.wait()
         server = start()
@@ -383,6 +570,38 @@ def test_explaining_then_an_answer_from_claude(dashboard):
     page.get_by_role("button", name="Show explanation").click()
     assert "Little evidence." in text(page, "#explanation")
     assert page.problems == []
+
+
+@pytest.mark.browser
+def test_explain_is_always_about_the_alert_on_screen(dashboard):
+    """The button looks the same for every alert, so it must not keep the one it was first drawn for."""
+    class Recorder:
+        live, asked = False, []
+
+        def explain(self, alert):
+            self.asked.append(alert["id"])
+            return ANSWER | {"origin": "example"}
+    page = dashboard([scan(1)], explainer=Recorder())
+    page.add(tunnel(2))
+    current(page, 2)
+    page.get_by_role("button", name="Explain").click()
+    page.get_by_role("button", name="Hide explanation").wait_for()
+    rows(page).nth(1).click()
+    page.get_by_role("button", name="Explain").click()
+    page.get_by_role("button", name="Hide explanation").wait_for()
+    assert Recorder.asked == [f"{2:012x}", f"{1:012x}"]
+
+
+@pytest.mark.browser
+def test_show_all_never_reveals_an_earlier_text(dashboard):
+    """Two names can share a beginning and a length, and an attacker picks both."""
+    old, new = "q" * 200 + "old.exfil.test", "q" * 200 + "new.exfil.test"
+    first = tunnel(1, status="open", target=old)
+    page = dashboard([first, scan(2, target=new, seconds=0)])
+    page.add(first | {"status": "closed", "target": new})
+    page.get_by_text("Still open").wait_for(state="detached")
+    page.locator("#facts").get_by_role("button", name="Show all").click()
+    assert new in page.locator("#facts").inner_text() and old not in page.locator("#facts").inner_text()
 
 
 @pytest.mark.browser
@@ -449,6 +668,130 @@ def test_nothing_in_the_list_is_cut_short(dashboard, width, days_ago):
     cut = page.locator("#alerts td, #alerts th, #alerts .route").evaluate_all(
         "cells => cells.filter(c => c.offsetParent && c.scrollWidth > c.clientWidth).map(c => c.textContent)")
     assert cut == []
+
+
+@pytest.mark.browser
+def test_open_alerts_are_marked_on_the_timeline(dashboard):
+    page = dashboard([scan(1), arp(2, status="open")])
+    assert page.locator("#chart .mark").count() == 2 and page.locator("#chart .mark .ongoing").count() == 1
+    page.locator("#chart .mark .hit").nth(1).hover()
+    assert "still open" in text(page, "#tooltip")
+
+
+@pytest.mark.browser
+def test_pointing_at_a_mark_never_picks_its_neighbour(dashboard):
+    page = dashboard([scan(i, seconds=i * 3) for i in range(1, 301)])
+    wrong = page.locator("#chart .mark").evaluate_all("""marks => marks.filter(mark => {
+        const r = mark.querySelector(".shape").getBoundingClientRect(), y = r.y + r.height / 2;
+        return [r.left + 2, r.right - 2].some(x => document.elementFromPoint(x, y).closest(".mark") !== mark); }).length""")
+    assert page.locator("#chart .mark").count() > 50 and wrong == 0
+
+
+@pytest.mark.browser
+def test_tooltip_does_not_blink_while_alerts_arrive(dashboard):
+    page = dashboard([scan(1), flood(2)])
+    page.locator("#chart .hit").first.hover()
+    assert text(page, "#tooltip").startswith("SYN port scan 172.30.0.66 to 172.30.0.20")
+    page.evaluate("""() => { window.blinks = 0; const box = document.querySelector("#tooltip");
+        new MutationObserver(() => { blinks += box.hidden; }).observe(box, { attributes: true, attributeFilter: ["hidden"] }); }""")
+    for number in (3, 4):  # within the times already shown, so the mark under the mouse stays there
+        page.add(arp(number, seconds=10 + number))
+        page.locator(f'#alerts tr[data-id="{number:012x}"]').wait_for()
+    assert page.evaluate("blinks") == 0 and page.locator("#tooltip").is_visible()
+    page.mouse.move(700, 880)
+    assert not page.locator("#tooltip").is_visible()
+
+
+@pytest.mark.browser
+def test_narrow_page_goes_to_the_alert_and_back(dashboard):
+    page = dashboard(ONE_OF_EACH, width=390, height=700, has_touch=True, is_mobile=True)
+    in_view = "e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"
+    page.locator("#chart .hit").first.tap()
+    page.wait_for_timeout(200)
+    assert selected(page) == f"{1:012x}" and page.locator("#sentence").evaluate(in_view)
+    page.keyboard.press("Enter")
+    page.locator("#detail").focus()
+    before = page.evaluate("scrollY")
+    page.keyboard.press("ArrowDown")  # scrolls the page, which is what the reader is looking at
+    page.wait_for_timeout(200)
+    assert selected(page) == f"{1:012x}" and page.evaluate("scrollY") > before
+    page.get_by_role("button", name="Back to the list").tap()
+    page.wait_for_timeout(200)
+    assert page.locator('#alerts tr[aria-current="true"]').evaluate(in_view)
+
+
+@pytest.mark.browser
+def test_back_works_for_an_alert_too_old_for_the_list(dashboard):
+    page = dashboard([scan(i, seconds=i) for i in range(1, 1201)], width=390, height=700, has_touch=True, is_mobile=True)
+    page.locator("#chart .hit").first.tap(position={"x": 12, "y": 14})
+    page.wait_for_timeout(200)
+    assert page.locator('#alerts tr[aria-current="true"]').count() == 0  # the list shows only the newest 500
+    page.get_by_role("button", name="Back to the list").tap()
+    page.wait_for_timeout(200)
+    assert page.locator("#list").evaluate("e => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("width", [320, 601, 960])
+def test_header_does_not_break_inside_a_phrase(dashboard, width):
+    page = dashboard(ONE_OF_EACH, width=width)
+    lines = """e => { const range = document.createRange(); range.selectNodeContents(e);
+        const rects = [...range.getClientRects()]; return Math.max(...rects.map(r => r.top)) < Math.min(...rects.map(r => r.bottom)); }"""
+    assert [page.locator(name).evaluate(lines) for name in ("h1", "#connection", "#totals")] == [True] * 3
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+@pytest.mark.browser
+def test_choices_show_in_a_high_contrast_theme(dashboard, browser):
+    """Windows replaces the page's own colours, so a choice shown only by those would disappear."""
+    page = dashboard(ONE_OF_EACH, forced_colors="active")
+    look = "e => { const s = getComputedStyle(e); return s.backgroundColor + s.outlineStyle; }"
+    choices = [page.get_by_role("button", name=name, exact=True).evaluate(look) for name in ("All severities", "High")]
+    assert choices[0] != choices[1]
+    assert rows(page).nth(0).evaluate(look) != rows(page).nth(1).evaluate(look)
+    page.get_by_role("button", name="Port scan").click()  # the mouse stays on it, so its hover style applies as well
+    for name in ("All severities", "Port scan"):  # Windows also draws a dark backing behind text, which can hide it
+        assert contrast_on_screen(browser, page, page.get_by_role("button", name=name)) > 4.5
+
+
+@pytest.mark.browser
+def test_tab_title_counts_alerts_that_arrive_unseen(dashboard):
+    page = dashboard([scan(1)])
+    visibility = """hidden => { Object.defineProperty(document, "hidden", { value: hidden, configurable: true });
+        document.dispatchEvent(new Event("visibilitychange")); }"""
+    title = page.title()
+    page.evaluate(visibility, True)
+    page.add(scan(2))
+    page.add(tunnel(3))
+    page.locator(f'#alerts tr[data-id="{3:012x}"]').wait_for()
+    assert page.title() == f"(2) {title}"
+    page.evaluate(visibility, False)
+    assert page.title() == title
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("width", [1440, 1280, 390])
+def test_you_can_always_tell_which_alerts_are_still_open(dashboard, width):
+    unknown = make(5, "new", "a_kind_of_alert_with_a_long_name_that_nobody_has_seen_yet", {}, {}, status="open")
+    page = dashboard([scan(status="open"), arp(status="open"), flood(status="escalated"), tunnel(status="open"), unknown], width=width)
+    assert page.locator("#alerts .open").evaluate_all(
+        "found => found.map(e => { const r = e.getBoundingClientRect(), cell = e.closest('td').getBoundingClientRect();"
+        " return r.width > 0 && r.right <= cell.right + 0.5; })") == [True] * 5
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("width", [1440, 1280, 390])
+def test_the_end_of_a_long_address_stays_visible(dashboard, width):
+    """The end is what tells two domains, or two IPv6 addresses, apart."""
+    page = dashboard([tunnel(target="q7f3k9x2m4b8.cdn-static-assets.sign-in.example.co.uk"),
+                      scan(source="2001:db8:85a3:8d3:1319:8a2e:370:7334"), arp()], width=width)
+    shown = page.locator("#alerts tbody .mono").evaluate_all("""found => found.filter(e => e.offsetParent).map(e => {
+        const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), range = document.createRange();
+        while (texts.nextNode()) range.selectNodeContents(texts.currentNode);
+        range.setStart(range.endContainer, Math.max(0, range.endContainer.length - 10));
+        const end = range.getBoundingClientRect(), cell = e.closest("td").getBoundingClientRect();
+        return [e.textContent, end.right <= cell.right + 0.5 && end.bottom <= cell.bottom + 0.5]; })""")
+    assert len(shown) >= 6 and [name for name, visible in shown if not visible] == []
 
 
 @pytest.mark.browser
